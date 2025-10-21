@@ -46,7 +46,6 @@ const SECTOR_OPTIONS: Array<{ value: 'public' | 'prive'; label: string }> = [
 @Component({
   selector: 'app-prestataires',
   templateUrl: './prestataires.component.html',
-  styleUrl: './prestataires.component.css',
   standalone: false
 })
 export class PrestatairesComponent implements OnInit {

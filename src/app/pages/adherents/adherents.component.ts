@@ -1,4 +1,4 @@
-import {
+﻿import {
   Component,
   DestroyRef,
   ElementRef,
@@ -28,6 +28,7 @@ import { MutuelleService } from '../../core/services/mutuelle.service';
 import { EnterpriseService } from '../../core/services/enterprise.service';
 import { CommuneService } from '../../core/services/commune.service';
 import { AuthService } from '../../core/services/auth.service';
+import { environment } from '../../../environments/environment';
 
 type StatusFilter = 'all' | 'actif' | 'suspendu' | 'radie';
 
@@ -44,14 +45,14 @@ const ADHERENT_STATUS_OPTIONS: Array<{ value: 'actif' | 'suspendu' | 'radie'; la
 
 const SEXE_OPTIONS = [
   { value: 'M', label: 'Masculin' },
-  { value: 'F', label: 'Feminin' },
-  { value: 'Autre', label: 'Autre' }
+  { value: 'F', label: 'Feminin' }
 ];
+
+const MAX_PHOTO_SIZE_BYTES = 255 * 1024;
 
 @Component({
   selector: 'app-adherents',
   templateUrl: './adherents.component.html',
-  styleUrl: './adherents.component.css',
   standalone: false
 })
 export class AdherentsComponent implements OnInit {
@@ -84,7 +85,9 @@ export class AdherentsComponent implements OnInit {
   protected readonly photoPreview = signal<string | null>(null);
   private photoFile: File | null = null;
   private existingPhotoPath: string | null = null;
-  private pendingPhotoPath: string | null = null;
+  private generatedPhotoPath: string | null = null;
+  private currentPhotoObjectUrl: string | null = null;
+  private readonly filesBaseUrl = environment.filesBaseUrl?.replace(/\/$/, '') ?? '';
 
   @ViewChild('photoFileInput') private photoFileInput?: ElementRef<HTMLInputElement>;
 
@@ -227,10 +230,11 @@ export class AdherentsComponent implements OnInit {
       date_adhesion: null,
       statut: 'actif'
     });
+    this.revokeCurrentPhotoPreview();
     this.photoPreview.set(null);
     this.photoFile = null;
     this.existingPhotoPath = null;
-    this.pendingPhotoPath = null;
+    this.generatedPhotoPath = null;
     this.feedback.set(null);
     this.formVisible.set(true);
   }
@@ -256,10 +260,11 @@ export class AdherentsComponent implements OnInit {
       date_adhesion: adherent.date_adhesion ?? null,
       statut: (adherent.statut as 'actif' | 'suspendu' | 'radie') ?? 'actif'
     });
-    this.photoPreview.set(adherent.photo ?? null);
+    this.revokeCurrentPhotoPreview();
+    this.photoPreview.set(this.resolvePhotoPreview(adherent.photo ?? null));
     this.photoFile = null;
     this.existingPhotoPath = adherent.photo ?? null;
-    this.pendingPhotoPath = null;
+    this.generatedPhotoPath = null;
     this.feedback.set(null);
     this.formVisible.set(true);
   }
@@ -288,10 +293,10 @@ export class AdherentsComponent implements OnInit {
       date_adhesion: null,
       statut: null
     });
+    this.revokeCurrentPhotoPreview();
     this.photoPreview.set(null);
     this.photoFile = null;
     this.existingPhotoPath = null;
-    this.pendingPhotoPath = null;
     this.photoFileInput?.nativeElement && (this.photoFileInput.nativeElement.value = '');
   }
 
@@ -315,31 +320,49 @@ export class AdherentsComponent implements OnInit {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result as string;
-      this.photoPreview.set(result);
-      this.photoFile = file;
-      const normalized = file.name.replace(/\s+/g, '-');
-      const generatedPath = `uploads/adherents/${Date.now()}-${normalized}`;
-      this.pendingPhotoPath = generatedPath;
-      this.form.controls.photo.setValue(generatedPath);
-    };
-    reader.onerror = () => {
-      this.feedback.set({
-        kind: 'error',
-        text: "Impossible de lire l'image selectionnee."
+    if (file.size > MAX_PHOTO_SIZE_BYTES) {
+      const currentErrors = this.apiErrors();
+      this.apiErrors.set({
+        ...currentErrors,
+        photo: ['La photo doit etre inferieure a 255 Ko.']
       });
-    };
-    reader.readAsDataURL(file);
+      input.value = '';
+      this.revokeCurrentPhotoPreview();
+      this.photoPreview.set(this.resolvePhotoPreview(this.existingPhotoPath));
+      this.photoFile = null;
+      this.generatedPhotoPath = null;
+      return;
+    }
+
+    this.clearPhotoError();
+    this.revokeCurrentPhotoPreview();
+
+    const previewUrl = URL.createObjectURL(file);
+    this.currentPhotoObjectUrl = previewUrl;
+    this.photoPreview.set(previewUrl);
+    this.photoFile = file;
+    this.existingPhotoPath = null;
+    const sanitizedName = file.name.replace(/\s+/g, '-').toLowerCase();
+    const timestamp = Date.now().toString();
+    const basePath = `uploads/adherents/${timestamp}-`;
+    const maxFileSegmentLength = Math.max(0, 255 - basePath.length);
+    const constrainedName =
+      sanitizedName.length > maxFileSegmentLength
+        ? sanitizedName.slice(sanitizedName.length - maxFileSegmentLength)
+        : sanitizedName;
+    const generatedPath = `${basePath}${constrainedName}`;
+    this.generatedPhotoPath = generatedPath;
+    this.form.controls.photo.setValue(generatedPath);
   }
 
   clearPhotoSelection(): void {
     const fallback = this.existingPhotoPath ?? null;
     this.form.controls.photo.setValue(fallback ?? '');
-    this.photoPreview.set(fallback);
+    this.revokeCurrentPhotoPreview();
+    this.photoPreview.set(this.resolvePhotoPreview(fallback));
     this.photoFile = null;
-    this.pendingPhotoPath = null;
+    this.existingPhotoPath = fallback;
+    this.generatedPhotoPath = null;
     if (this.photoFileInput) {
       this.photoFileInput.nativeElement.value = '';
     }
@@ -347,14 +370,27 @@ export class AdherentsComponent implements OnInit {
 
   onPhotoUrlBlur(): void {
     const value = this.form.controls.photo.value;
-    const trimmed = value?.trim();
-    this.photoPreview.set(trimmed ? trimmed : null);
-    this.photoFile = null;
-    this.existingPhotoPath = trimmed ? trimmed : null;
-    this.pendingPhotoPath = null;
-    if (!trimmed && this.photoFileInput) {
-      this.photoFileInput.nativeElement.value = '';
+    const trimmed = value?.trim() ?? '';
+
+    if (this.photoFile) {
+      if (!trimmed) {
+        return;
+      }
+      this.revokeCurrentPhotoPreview();
+      this.photoPreview.set(this.resolvePhotoPreview(trimmed));
+      this.existingPhotoPath = trimmed;
+      this.photoFile = null;
+      this.generatedPhotoPath = null;
+      if (this.photoFileInput) {
+        this.photoFileInput.nativeElement.value = '';
+      }
+      return;
     }
+
+    const normalized = trimmed || null;
+    this.photoPreview.set(this.resolvePhotoPreview(normalized));
+    this.existingPhotoPath = normalized;
+    this.generatedPhotoPath = null;
   }
 
   onEntrepriseFilterChange(rawValue: string): void {
@@ -395,6 +431,10 @@ export class AdherentsComponent implements OnInit {
       return trimmed ? trimmed : null;
     };
 
+    const rawPhotoValue = values.photo ?? null;
+    const trimmedPhoto = rawPhotoValue?.trim() ?? '';
+    const shouldClearPhoto = !this.photoFile && rawPhotoValue !== null && rawPhotoValue !== undefined && !trimmedPhoto;
+
     const payloadBase: Partial<CreateAdherentPayload & UpdateAdherentPayload> = {
       matricule: values.matricule.trim(),
       prenom: values.prenom.trim(),
@@ -407,7 +447,7 @@ export class AdherentsComponent implements OnInit {
       situation_matrimoniale: normalize(values.situation_matrimoniale),
       telephone: normalize(values.telephone),
       email: normalize(values.email),
-      photo: normalize(values.photo),
+      photo: this.photoFile ? this.generatedPhotoPath : shouldClearPhoto ? '' : normalize(values.photo),
       mutuelle_id: values.mutuelle_id ?? undefined,
       entreprise_id: values.entreprise_id ?? undefined,
       commune_id: values.commune_id ?? null,
@@ -707,4 +747,61 @@ export class AdherentsComponent implements OnInit {
     this.authService.clearSession();
     this.router.navigate(['/login']);
   }
+
+  private resolvePhotoPreview(path: string | null | undefined): string | null {
+    if (!path) {
+      return null;
+    }
+
+    let normalized = path.trim();
+    if (!normalized) {
+      return null;
+    }
+
+    normalized = normalized.replace(/\\/g, '/');
+
+    if (/^data:/i.test(normalized) || /^https?:\/\//i.test(normalized)) {
+      return normalized;
+    }
+
+    normalized = normalized.replace(/^\.\/+/, '');
+    normalized = normalized.replace(/^\/+/, '');
+    normalized = normalized.replace(/^public\//i, '');
+    normalized = normalized.replace(/^storage\/(?:app\/)?public\//i, '');
+    normalized = normalized.replace(/^app\/public\//i, '');
+    normalized = normalized.replace(/^storage\//i, '');
+
+    const base = this.filesBaseUrl.replace(/\/$/, '');
+    if (!base) {
+      return normalized.startsWith('/') ? normalized : `/${normalized}`;
+    }
+
+    const combined = `${base}/${normalized}`;
+    const segments = combined.split('://');
+    if (segments.length === 2) {
+      const [protocol, pathPart] = segments;
+      return `${protocol}://${pathPart.replace(/\/{2,}/g, '/')}`;
+    }
+    return combined.replace(/\/{2,}/g, '/');
+  }
+
+  private revokeCurrentPhotoPreview(): void {
+    if (this.currentPhotoObjectUrl) {
+      URL.revokeObjectURL(this.currentPhotoObjectUrl);
+      this.currentPhotoObjectUrl = null;
+    }
+  }
+
+  private clearPhotoError(): void {
+    const { photo, ...rest } = this.apiErrors();
+    if (photo) {
+      this.apiErrors.set(rest);
+    }
+  }
 }
+
+
+
+
+
+

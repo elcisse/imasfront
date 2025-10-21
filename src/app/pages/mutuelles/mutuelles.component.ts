@@ -33,7 +33,6 @@ interface FormFeedback {
 @Component({
   selector: 'app-mutuelles',
   templateUrl: './mutuelles.component.html',
-  styleUrl: './mutuelles.component.css',
   standalone: false
 })
 export class MutuellesComponent implements OnInit {

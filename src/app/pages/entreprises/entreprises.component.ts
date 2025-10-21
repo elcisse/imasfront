@@ -32,7 +32,6 @@ interface FormFeedback {
 @Component({
   selector: 'app-entreprises',
   templateUrl: './entreprises.component.html',
-  styleUrl: './entreprises.component.css',
   standalone: false
 })
 export class EntreprisesComponent implements OnInit {

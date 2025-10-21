@@ -50,7 +50,6 @@ const SEXE_OPTIONS = [
 @Component({
   selector: 'app-ayants-droit',
   templateUrl: './ayants-droit.component.html',
-  styleUrl: './ayants-droit.component.css',
   standalone: false
 })
 export class AyantsDroitComponent implements OnInit {

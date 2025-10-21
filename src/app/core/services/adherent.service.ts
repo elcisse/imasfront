@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+﻿import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -88,9 +88,6 @@ export class AdherentService {
     const formData = new FormData();
 
     Object.entries(payload).forEach(([key, value]) => {
-      if (key === 'photo' && photoFile) {
-        return;
-      }
       if (value === undefined) {
         return;
       }
@@ -104,9 +101,10 @@ export class AdherentService {
     });
 
     if (photoFile) {
-      formData.append('photo_file', photoFile);
+      formData.append('photo_file', photoFile, photoFile.name);
     }
 
     return formData;
   }
 }
+

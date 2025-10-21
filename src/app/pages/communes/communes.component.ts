@@ -30,7 +30,6 @@ interface FormFeedback {
 @Component({
   selector: 'app-communes',
   templateUrl: './communes.component.html',
-  styleUrl: './communes.component.css',
   standalone: false
 })
 export class CommunesComponent implements OnInit {

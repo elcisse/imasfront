@@ -1,47 +1,113 @@
-<main class="dashboard-layout">
-  <aside class="dashboard-sidebar">
-    <div class="sidebar-header">
-      <h2>Espace</h2>
-      <p>Acces rapide aux gestions clefs.</p>
-    </div>
-    <nav class="sidebar-nav">
-      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
-      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
-      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
-      <a *ngIf="adminAccessAvailable()" routerLink="/admin" routerLinkActive="active">
-        Administration avancee
-      </a>
-    </nav>
-  </aside>
-
-  <section class="dashboard-content">
-    <header class="hero">
-      <div>
-        <h1>Dashboard</h1>
-        <p *ngIf="user()">Welcome {{ user()?.display_name || user()?.email }}</p>
+<div class="container-fluid py-4">
+  <div class="row g-4">
+    <aside class="col-12 col-lg-3 col-xl-2">
+      <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark h-100 rounded-3">
+        <h2 class="fs-5 mb-3 text-white">Navigation</h2>
+        <nav class="nav nav-pills flex-column gap-1">
+          <a
+            routerLink="/adherents"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des adherents
+          </a>
+          <a
+            routerLink="/ayants-droit"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des ayants droit
+          </a>
+          <a
+            routerLink="/medicaments"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des medicaments
+          </a>
+          <a
+            *ngIf="adminAccessAvailable()"
+            routerLink="/admin"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Administration avancee
+          </a>
+        </nav>
       </div>
-      <div class="hero-actions">
-        <a *ngIf="adminAccessAvailable()" routerLink="/admin" class="admin-link">
-          Acces admin
-        </a>
-        <button type="button" (click)="onLogout()" [disabled]="logoutLoading()">Deconnexion</button>
+    </aside>
+
+    <section class="col-12 col-lg-9 col-xl-10">
+      <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+          <h1 class="h3 mb-1">Dashboard</h1>
+          <p class="text-muted mb-0" *ngIf="user(); else noUser">
+            Bienvenue {{ user()?.display_name || user()?.email }}
+          </p>
+          <ng-template #noUser>
+            <p class="text-muted mb-0">Bienvenue sur votre espace.</p>
+          </ng-template>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <a
+            *ngIf="adminAccessAvailable()"
+            routerLink="/admin"
+            class="btn btn-outline-primary"
+          >
+            Acces admin
+          </a>
+          <button class="btn btn-outline-danger" type="button" (click)="onLogout()" [disabled]="logoutLoading()">
+            {{ logoutLoading() ? 'Deconnexion...' : 'Deconnexion' }}
+          </button>
+        </div>
       </div>
-    </header>
 
-    <p class="error" *ngIf="logoutError()">{{ logoutError() }}</p>
+      <div class="alert alert-danger mt-3" *ngIf="logoutError()">
+        {{ logoutError() }}
+      </div>
 
-    <section class="panel">
-      <h2>Regions</h2>
+      <div class="card shadow-sm mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="h5 mb-0">Regions</h2>
+          <span class="badge bg-secondary-subtle text-secondary-emphasis">
+            {{ regions().length }} enregistrements
+          </span>
+        </div>
+        <div class="card-body">
+          <div *ngIf="loading()" class="text-center text-muted py-4">
+            Chargement des donnees...
+          </div>
 
-      <p *ngIf="loading()">Chargement des donnees...</p>
-      <p class="error" *ngIf="!loading() && error()">{{ error() }}</p>
+          <div *ngIf="!loading() && error()" class="alert alert-danger mb-0">
+            {{ error() }}
+          </div>
 
-      <ul *ngIf="!loading() && !error()">
-        <li *ngFor="let region of regions()">
-          <span class="code">{{ region.code }}</span>
-          <span class="name">{{ region.region }}</span>
-        </li>
-      </ul>
+          <div *ngIf="!loading() && !error() && !regions().length" class="alert alert-info mb-0">
+            Aucune region disponible.
+          </div>
+
+          <div *ngIf="!loading() && !error() && regions().length">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col" style="width: 120px">Code</th>
+                    <th scope="col">Region</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let region of regions()">
+                    <td>
+                      <span class="badge text-bg-primary">{{ region.code }}</span>
+                    </td>
+                    <td class="fw-semibold">{{ region.region }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-  </section>
-</main>
+  </div>
+</div>

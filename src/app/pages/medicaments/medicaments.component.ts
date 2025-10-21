@@ -36,7 +36,6 @@ const STATUT_OPTIONS: Array<{ value: 'actif' | 'inactif'; label: string }> = [
 @Component({
   selector: 'app-medicaments',
   templateUrl: './medicaments.component.html',
-  styleUrl: './medicaments.component.css',
   standalone: false
 })
 export class MedicamentsComponent implements OnInit {

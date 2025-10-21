@@ -1,285 +1,336 @@
-<main class="admin-layout">
-  <aside class="admin-sidebar">
-    <div class="sidebar-header">
-      <h2>Pilotage</h2>
-      <p>Navigation rapide dans l'espace d'administration.</p>
-    </div>
-    <nav class="sidebar-nav">
-      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
-      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
-      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
-      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
-      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
-      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
-      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
-      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
-      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
-      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
-    </nav>
-  </aside>
+<div class="container-fluid py-4">
+  <div class="row g-4">
+    <aside class="col-12 col-lg-3 col-xl-2">
+      <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark h-100 rounded-3">
+        <h2 class="fs-5 mb-3 text-white">Navigation</h2>
+        <nav class="nav nav-pills flex-column gap-1">
+          <a
+            routerLink="/entreprises"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des entreprises
+          </a>
+          <a
+            routerLink="/prestataires"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des prestataires
+          </a>
+          <a
+            routerLink="/medicaments"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des medicaments
+          </a>
+          <a
+            routerLink="/adherents"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des adherents
+          </a>
+          <a
+            routerLink="/ayants-droit"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des ayants droit
+          </a>
+          <a
+            routerLink="/mutuelles"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des mutuelles
+          </a>
+        </nav>
+      </div>
+    </aside>
 
-  <section class="admin-content">
-    <div class="ayants-page">
-      <header class="page-header">
+    <section class="col-12 col-lg-9 col-xl-10">
+      <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
         <div>
-          <h1>Ayants droit</h1>
-          <p>Gerer les ayants droit rattaches aux adherents.</p>
+          <h1 class="h3 mb-1">Ayants droit</h1>
+          <p class="text-muted mb-0">Gerer les ayants droit rattaches aux adherents.</p>
         </div>
-        <button type="button" (click)="openCreateForm()" [disabled]="adherentsLoading()">
+        <button class="btn btn-primary" type="button" (click)="openCreateForm()" [disabled]="adherentsLoading()">
           Nouvel ayant droit
         </button>
-      </header>
-
-      <div class="filters-bar">
-        <div class="search-field">
-          <label for="ayant-search">Recherche</label>
-          <input
-            id="ayant-search"
-            type="search"
-            [formControl]="searchControl"
-            placeholder="Nom, prenom, adherent..."
-          />
-        </div>
-
-        <div class="filter-field">
-          <label for="ayant-adherent">Adherent</label>
-          <select
-            id="ayant-adherent"
-            [value]="adherentFilter() === 'all' ? 'all' : adherentFilter()"
-            (change)="onAdherentFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous</option>
-            <option *ngFor="let adherent of adherents()" [value]="adherent.id">
-              {{ adherent.nom }} {{ adherent.prenom }} ({{ adherent.matricule }})
-            </option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="ayant-lien">Lien</label>
-          <select
-            id="ayant-lien"
-            [value]="lienFilter()"
-            (change)="onLienFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous</option>
-            <option value="conjoint">Conjoint</option>
-            <option value="enfant">Enfant</option>
-            <option value="parent">Parent</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="ayant-statut">Statut</label>
-          <select
-            id="ayant-statut"
-            [value]="statutFilter()"
-            (change)="onStatutFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous</option>
-            <option value="actif">Actifs</option>
-            <option value="suspendu">Suspendus</option>
-          </select>
-        </div>
-
-        <button type="button" class="link-button reset-btn" (click)="onClearFilters()">
-          Reinitialiser
-        </button>
       </div>
 
-      <div class="feedback" *ngIf="feedback()" [class.feedback--error]="feedback()?.kind === 'error'">
-        {{ feedback()?.text }}
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-3">
+              <label for="ayant-search" class="form-label">Recherche</label>
+              <input
+                id="ayant-search"
+                type="search"
+                class="form-control"
+                [formControl]="searchControl"
+                placeholder="Nom, prenom, adherent..."
+              />
+            </div>
+            <div class="col-12 col-lg-3">
+              <label for="ayant-adherent" class="form-label">Adherent</label>
+              <select
+                id="ayant-adherent"
+                class="form-select"
+                [value]="adherentFilter() === 'all' ? 'all' : adherentFilter()"
+                (change)="onAdherentFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option *ngFor="let adherent of adherents()" [value]="adherent.id">
+                  {{ adherent.nom }} {{ adherent.prenom }} ({{ adherent.matricule }})
+                </option>
+              </select>
+            </div>
+            <div class="col-12 col-lg-3">
+              <label for="ayant-lien" class="form-label">Lien</label>
+              <select
+                id="ayant-lien"
+                class="form-select"
+                [value]="lienFilter()"
+                (change)="onLienFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option value="conjoint">Conjoint</option>
+                <option value="enfant">Enfant</option>
+                <option value="parent">Parent</option>
+              </select>
+            </div>
+            <div class="col-12 col-lg-3">
+              <label for="ayant-statut" class="form-label">Statut</label>
+              <select
+                id="ayant-statut"
+                class="form-select"
+                [value]="statutFilter()"
+                (change)="onStatutFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option value="actif">Actifs</option>
+                <option value="suspendu">Suspendus</option>
+              </select>
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button class="btn btn-outline-secondary" type="button" (click)="onClearFilters()">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <section class="table-wrapper" aria-live="polite">
-        <p *ngIf="listLoading()" class="info">Chargement des ayants droit...</p>
-        <p *ngIf="listError()" class="error">{{ listError() }}</p>
+      <ng-container *ngIf="feedback()">
+        <div class="alert" [ngClass]="feedback()?.kind === 'error' ? 'alert-danger' : 'alert-success'">
+          {{ feedback()?.text }}
+        </div>
+      </ng-container>
 
-        <table
-          *ngIf="!listLoading() && !listError() && filteredAyants().length"
-          class="ayants-table"
-        >
-          <thead>
-            <tr>
-              <th scope="col">Nom complet</th>
-              <th scope="col">Lien</th>
-              <th scope="col">Adherent</th>
-              <th scope="col">Mutuelle</th>
-              <th scope="col">Statut</th>
-              <th scope="col">Date naissance</th>
-              <th scope="col">Telephone adherent</th>
-              <th scope="col" class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let ayant of paginatedAyants(); trackBy: trackByAyantId">
-              <td>
-                <span class="nom">{{ ayant.prenom }} {{ ayant.nom }}</span>
-                <span class="infos">{{ ayant.sexe || '--' }}</span>
-              </td>
-              <td>{{ ayant.lien || '--' }}</td>
-              <td>
-                <div class="adherent-name">
-                  {{ ayant.adherent?.prenom }} {{ ayant.adherent?.nom }}
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <ng-container *ngIf="listLoading(); else ayantTable">
+            <div class="text-secondary">Chargement des ayants droit...</div>
+          </ng-container>
+          <ng-template #ayantTable>
+            <ng-container *ngIf="!listError(); else ayantError">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th scope="col">Nom complet</th>
+                      <th scope="col">Lien</th>
+                      <th scope="col">Adherent</th>
+                      <th scope="col">Mutuelle</th>
+                      <th scope="col">Statut</th>
+                      <th scope="col">Date naissance</th>
+                      <th scope="col">Téléphone adhérent</th>
+                      <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let ayant of paginatedAyants(); trackBy: trackByAyantId">
+                      <td>
+                        <div class="fw-semibold">{{ ayant.prenom }} {{ ayant.nom }}</div>
+                        <div class="text-muted small">{{ ayant.sexe || '—' }}</div>
+                      </td>
+                      <td class="text-capitalize">{{ ayant.lien || '—' }}</td>
+                      <td>
+                        <div class="fw-semibold">
+                          {{ ayant.adherent?.prenom }} {{ ayant.adherent?.nom }}
+                        </div>
+                        <div class="text-muted small">{{ ayant.adherent?.matricule || '—' }}</div>
+                      </td>
+                      <td>{{ ayant.adherent?.mutuelle?.denomination || '—' }}</td>
+                      <td>
+                        <span
+                          class="badge"
+                          [ngClass]="{
+                            'text-bg-success': ayant.statut === 'actif',
+                            'text-bg-warning': ayant.statut === 'suspendu'
+                          }"
+                        >
+                          {{ ayant.statut }}
+                        </span>
+                      </td>
+                      <td>{{ ayant.date_naissance || '—' }}</td>
+                      <td>{{ ayant.adherent?.telephone || '—' }}</td>
+                      <td class="text-end">
+                        <div class="d-flex justify-content-end gap-2">
+                          <button class="btn btn-sm btn-outline-primary" type="button" (click)="openEditForm(ayant)">
+                            Modifier
+                          </button>
+                          <button
+                            class="btn btn-sm btn-outline-danger"
+                            type="button"
+                            (click)="deleteAyant(ayant)"
+                            [disabled]="deleteInProgress() === ayant.id"
+                          >
+                            Supprimer
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+                <div class="d-flex align-items-center gap-2">
+                  <label for="ayant-page-size" class="form-label mb-0 small text-muted">Taille page</label>
+                  <select
+                    id="ayant-page-size"
+                    class="form-select form-select-sm"
+                    style="width: auto"
+                    [value]="pageSize()"
+                    (change)="onPageSizeChange($any($event.target).value)"
+                  >
+                    <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
+                  </select>
                 </div>
-                <div class="muted">{{ ayant.adherent?.matricule }}</div>
-              </td>
-              <td>{{ ayant.adherent?.mutuelle?.denomination || '--' }}</td>
-              <td>
-                <span class="badge" [class.badge--inactive]="ayant.statut !== 'actif'">
-                  {{ ayant.statut }}
-                </span>
-              </td>
-              <td>{{ ayant.date_naissance || '--' }}</td>
-              <td>{{ ayant.adherent?.telephone || '--' }}</td>
-              <td class="actions-column">
-                <button type="button" (click)="openEditForm(ayant)">Modifier</button>
-                <button
-                  type="button"
-                  class="danger"
-                  (click)="deleteAyant(ayant)"
-                  [disabled]="deleteInProgress() === ayant.id"
-                >
-                  Supprimer
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                <div class="text-muted small">
+                  {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} ayants droit
+                </div>
+              </div>
 
-        <div
-          class="pagination-bar"
-          *ngIf="!listLoading() && !listError() && filteredAyants().length"
-        >
-          <div class="page-size">
-            <label for="ayant-page-size">Elements par page</label>
-            <select
-              id="ayant-page-size"
-              [value]="pageSize()"
-              (change)="onPageSizeChange($any($event.target).value)"
-            >
-              <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
-            </select>
-          </div>
-
-  [message truncated]*** End Patch
-          <div class="pagination-summary">
-            {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} ayants droit
-          </div>
+              <div class="alert alert-info mt-3 mb-0" *ngIf="!filteredAyants().length">
+                Aucun ayant droit ne correspond aux critères.
+              </div>
+            </ng-container>
+            <ng-template #ayantError>
+              <div class="alert alert-danger mb-0">{{ listError() }}</div>
+            </ng-template>
+          </ng-template>
         </div>
+      </div>
+    </section>
+  </div>
+</div>
 
-        <p *ngIf="!listLoading() && !listError() && !filteredAyants().length" class="info">
-          Aucun ayant droit ne correspond aux criteres.
-        </p>
-      </section>
+<ng-container *ngIf="formVisible()">
+  <div
+    class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-start justify-content-center overflow-auto"
+    style="z-index: 1050"
+  >
+    <div class="card shadow-lg my-5 w-100" style="max-width: 720px">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">{{ selectedAyant() ? 'Modifier un ayant droit' : 'Nouvel ayant droit' }}</h2>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="closeForm()">Fermer</button>
+      </div>
 
-      <section class="form-modal" *ngIf="formVisible()">
-        <div class="form-modal__backdrop" (click)="closeForm()" aria-hidden="true"></div>
-        <div class="form-modal__panel" role="dialog" aria-modal="true">
-          <header class="form-modal__header">
-            <h2>{{ selectedAyant() ? 'Modifier un ayant droit' : 'Nouvel ayant droit' }}</h2>
-            <button type="button" class="link-button" (click)="closeForm()">Fermer</button>
-          </header>
-
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="form-grid">
-              <div class="field">
-                <label for="form-adherent">Adherent</label>
-                <select id="form-adherent" formControlName="adherent_id">
-                  <option [ngValue]="null" disabled>-- Selectionner --</option>
-                  <option *ngFor="let adherent of adherents()" [ngValue]="adherent.id">
-                    {{ adherent.nom }} {{ adherent.prenom }} ({{ adherent.matricule }})
-                  </option>
-                </select>
-                <small *ngIf="form.controls.adherent_id.invalid && (form.controls.adherent_id.dirty || form.controls.adherent_id.touched)">
-                  Adherent obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['adherent_id']">
-                  {{ apiErrors()['adherent_id'].join(' ') }}
-                </small>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="form-adherent" class="form-label">Adherent</label>
+              <select id="form-adherent" class="form-select" formControlName="adherent_id">
+                <option [ngValue]="null" disabled>-- Selectionner --</option>
+                <option *ngFor="let adherent of adherents()" [ngValue]="adherent.id">
+                  {{ adherent.nom }} {{ adherent.prenom }} ({{ adherent.matricule }})
+                </option>
+              </select>
+              <div class="form-text text-danger" *ngIf="apiErrors()['adherent_id']">
+                {{ apiErrors()['adherent_id'].join(' ') }}
               </div>
-
-              <div class="field">
-                <label for="form-lien">Lien</label>
-                <select id="form-lien" formControlName="lien">
-                  <option [ngValue]="null" disabled>-- Selectionner --</option>
-                  <option *ngFor="let option of lienOptions" [ngValue]="option.value">
-                    {{ option.label }}
-                  </option>
-                </select>
-                <small *ngIf="form.controls.lien.invalid && (form.controls.lien.dirty || form.controls.lien.touched)">
-                  Lien obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['lien']">{{ apiErrors()['lien'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-prenom">Prenom</label>
-                <input id="form-prenom" type="text" formControlName="prenom" maxlength="255" />
-                <small *ngIf="form.controls.prenom.invalid && (form.controls.prenom.dirty || form.controls.prenom.touched)">
-                  Prenom obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['prenom']">{{ apiErrors()['prenom'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-nom">Nom</label>
-                <input id="form-nom" type="text" formControlName="nom" maxlength="255" />
-                <small *ngIf="form.controls.nom.invalid && (form.controls.nom.dirty || form.controls.nom.touched)">
-                  Nom obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['nom']">{{ apiErrors()['nom'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-photo">Photo (URL)</label>
-                <input id="form-photo" type="text" formControlName="photo" maxlength="255" />
-                <small *ngIf="apiErrors()['photo']">{{ apiErrors()['photo'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-date-naissance">Date de naissance</label>
-                <input id="form-date-naissance" type="date" formControlName="date_naissance" />
-                <small *ngIf="apiErrors()['date_naissance']">
-                  {{ apiErrors()['date_naissance'].join(' ') }}
-                </small>
-              </div>
-
-              <div class="field">
-                <label for="form-sexe">Sexe</label>
-                <select id="form-sexe" formControlName="sexe">
-                  <option [ngValue]="null">-- Selectionner --</option>
-                  <option *ngFor="let option of sexeOptions" [ngValue]="option.value">
-                    {{ option.label }}
-                  </option>
-                </select>
-                <small *ngIf="apiErrors()['sexe']">{{ apiErrors()['sexe'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-statut">Statut</label>
-                <select id="form-statut" formControlName="statut">
-                  <option [ngValue]="null" disabled>-- Selectionner --</option>
-                  <option *ngFor="let option of statutOptions" [ngValue]="option.value">
-                    {{ option.label }}
-                  </option>
-                </select>
-                <small *ngIf="form.controls.statut.invalid && (form.controls.statut.dirty || form.controls.statut.touched)">
-                  Statut obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['statut']">{{ apiErrors()['statut'].join(' ') }}</small>
+            </div>
+            <div class="col-sm-6">
+              <label for="form-lien" class="form-label">Lien</label>
+              <select id="form-lien" class="form-select" formControlName="lien">
+                <option [ngValue]="null" disabled>-- Selectionner --</option>
+                <option *ngFor="let option of lienOptions" [ngValue]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+              <div class="form-text text-danger" *ngIf="apiErrors()['lien']">
+                {{ apiErrors()['lien'].join(' ') }}
               </div>
             </div>
 
-            <footer class="form-actions">
-              <button type="button" class="secondary" (click)="closeForm()">Annuler</button>
-              <button type="submit" [disabled]="formSubmitting()">
-                {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
-              </button>
-            </footer>
-          </form>
+            <div class="col-sm-6">
+              <label for="form-prenom" class="form-label">Prenom</label>
+              <input id="form-prenom" type="text" class="form-control" formControlName="prenom" maxlength="255" />
+              <div class="form-text text-danger" *ngIf="apiErrors()['prenom']">
+                {{ apiErrors()['prenom'].join(' ') }}
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label for="form-nom" class="form-label">Nom</label>
+              <input id="form-nom" type="text" class="form-control" formControlName="nom" maxlength="255" />
+              <div class="form-text text-danger" *ngIf="apiErrors()['nom']">
+                {{ apiErrors()['nom'].join(' ') }}
+              </div>
+            </div>
+
+            <div class="col-sm-6">
+              <label for="form-photo" class="form-label">Photo (URL)</label>
+              <input id="form-photo" type="text" class="form-control" formControlName="photo" maxlength="255" />
+              <div class="form-text text-danger" *ngIf="apiErrors()['photo']">
+                {{ apiErrors()['photo'].join(' ') }}
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label for="form-date-naissance" class="form-label">Date de naissance</label>
+              <input id="form-date-naissance" type="date" class="form-control" formControlName="date_naissance" />
+              <div class="form-text text-danger" *ngIf="apiErrors()['date_naissance']">
+                {{ apiErrors()['date_naissance'].join(' ') }}
+              </div>
+            </div>
+
+            <div class="col-sm-6">
+              <label for="form-sexe" class="form-label">Sexe</label>
+              <select id="form-sexe" class="form-select" formControlName="sexe">
+                <option [ngValue]="null">-- Selectionner --</option>
+                <option *ngFor="let option of sexeOptions" [ngValue]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+              <div class="form-text text-danger" *ngIf="apiErrors()['sexe']">
+                {{ apiErrors()['sexe'].join(' ') }}
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label for="form-statut" class="form-label">Statut</label>
+              <select id="form-statut" class="form-select" formControlName="statut">
+                <option [ngValue]="null" disabled>-- Selectionner --</option>
+                <option *ngFor="let option of statutOptions" [ngValue]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+              <div class="form-text text-danger" *ngIf="apiErrors()['statut']">
+                {{ apiErrors()['statut'].join(' ') }}
+              </div>
+            </div>
+          </div>
         </div>
-      </section>
+
+        <div class="card-footer d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">Annuler</button>
+          <button type="submit" class="btn btn-primary" [disabled]="formSubmitting()">
+            {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
     </div>
-  </section>
-</main>
+  </div>
+</ng-container>

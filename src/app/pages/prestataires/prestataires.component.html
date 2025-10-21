@@ -1,411 +1,574 @@
-<main class="admin-layout">
-  <aside class="admin-sidebar">
-    <div class="sidebar-header">
-      <h2>Pilotage</h2>
-      <p>Navigation rapide dans l'espace d'administration.</p>
-    </div>
-    <nav class="sidebar-nav">
-      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
-      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
-      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
-      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
-      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
-      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
-      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
-      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
-      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
-      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
-    </nav>
-  </aside>
+<div class="container-fluid py-4">
+  <div class="row g-4">
+    <aside class="col-12 col-lg-3 col-xl-2">
+      <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark h-100 rounded-3">
+        <h2 class="fs-5 mb-3 text-white">Navigation</h2>
+        <nav class="nav nav-pills flex-column gap-1">
+          <a
+            routerLink="/entreprises"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des entreprises
+          </a>
+          <a
+            routerLink="/prestataires"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des prestataires
+          </a>
+          <a
+            routerLink="/medicaments"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des medicaments
+          </a>
+          <a
+            routerLink="/adherents"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des adherents
+          </a>
+          <a
+            routerLink="/ayants-droit"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des ayants droit
+          </a>
+          <a
+            routerLink="/communes"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des communes
+          </a>
+          <a
+            routerLink="/mutuelles"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des mutuelles
+          </a>
+          <a
+            routerLink="/users"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des utilisateurs
+          </a>
+          <a
+            routerLink="/reports"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Rapports et statistiques
+          </a>
+          <a
+            routerLink="/settings"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Parametres systeme
+          </a>
+        </nav>
+      </div>
+    </aside>
 
-  <section class="admin-content">
-    <div class="prestataires-page">
-      <header class="page-header">
+    <section class="col-12 col-lg-9 col-xl-10">
+      <div
+        class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4"
+      >
         <div>
-          <h1>Prestataires</h1>
-          <p>Gerer les prestataires, leurs classifications et leurs statuts.</p>
+          <h1 class="h3 mb-1">Prestataires</h1>
+          <p class="text-muted mb-0">Gerer les prestataires, leurs classifications et leurs statuts.</p>
         </div>
-        <button type="button" (click)="openCreateForm()" [disabled]="departmentsLoading() || classificationsLoading()">
+        <button
+          class="btn btn-primary"
+          type="button"
+          (click)="openCreateForm()"
+          [disabled]="departmentsLoading() || classificationsLoading()"
+        >
           Nouveau prestataire
         </button>
-      </header>
-
-      <div class="filters-bar">
-        <div class="search-field">
-          <label for="prestataire-search">Recherche</label>
-          <input
-            id="prestataire-search"
-            type="search"
-            [formControl]="searchControl"
-            placeholder="Denomination, telephone, email..."
-          />
-        </div>
-
-        <div class="filter-field">
-          <label for="prestataire-status">Statut</label>
-          <select
-            id="prestataire-status"
-            [value]="statusFilter()"
-            (change)="onStatusFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous</option>
-            <option value="active">Actifs</option>
-            <option value="inactive">Desactives</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="prestataire-type">Type</label>
-          <select
-            id="prestataire-type"
-            [value]="typeFilter()"
-            (change)="onTypeFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous</option>
-            <option *ngFor="let option of typesOptions" [value]="option.value">{{ option.label }}</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="prestataire-sector">Secteur</label>
-          <select
-            id="prestataire-sector"
-            [value]="sectorFilter()"
-            (change)="onSectorFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous</option>
-            <option *ngFor="let option of sectorOptions" [value]="option.value">{{ option.label }}</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="prestataire-department">Departement</label>
-          <select
-            id="prestataire-department"
-            [value]="departmentFilter() === 'all' ? 'all' : departmentFilter()"
-            (change)="onDepartmentFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous les departements</option>
-            <option *ngFor="let department of departments()" [value]="department.id">
-              {{ department.name }}
-            </option>
-          </select>
-        </div>
-
-        <button type="button" class="link-button reset-btn" (click)="onClearFilters()">Reinitialiser</button>
       </div>
 
-      <div class="feedback" *ngIf="feedback()" [class.feedback--error]="feedback()?.kind === 'error'">
-        {{ feedback()?.text }}
-      </div>
-
-      <section class="table-wrapper" aria-live="polite">
-        <p *ngIf="listLoading()" class="info">Chargement des prestataires...</p>
-        <p *ngIf="listError()" class="error">{{ listError() }}</p>
-
-        <table
-          *ngIf="!listLoading() && !listError() && filteredPrestataires().length"
-          class="prestataires-table"
-        >
-          <thead>
-            <tr>
-              <th scope="col">Denomination</th>
-              <th scope="col">Type</th>
-              <th scope="col">Departement</th>
-              <th scope="col">Classification</th>
-              <th scope="col">Telephone</th>
-              <th scope="col">Contact</th>
-              <th scope="col">Statut</th>
-              <th scope="col">Date agrement</th>
-              <th scope="col">Lien Maps</th>
-              <th scope="col" class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let prestataire of paginatedPrestataires(); trackBy: trackByPrestataireId">
-              <td>
-                <span class="denomination">{{ prestataire.denomination }}</span>
-                <span class="adresse">{{ prestataire.adresse }}</span>
-              </td>
-              <td>{{ prestataire.type }}</td>
-              <td>{{ prestataire.department?.name || 'Non defini' }}</td>
-              <td>{{ prestataire.classification?.classif || 'Non defini' }}</td>
-              <td>{{ prestataire.telephone }}</td>
-              <td>
-                <div>{{ prestataire.contact_personne || '--' }}</div>
-                <div class="contact-phone">{{ prestataire.tel_contact_personne || '' }}</div>
-              </td>
-              <td>
-                <span class="status" [class.status--inactive]="prestataire.desactive">
-                  {{ prestataire.desactive ? 'Desactive' : 'Actif' }}
-                </span>
-              </td>
-              <td>{{ prestataire.date_agreement || '--' }}</td>
-              <td>
-                <button
-                  type="button"
-                  class="map-link"
-                  [disabled]="!prestataire.url_mpas"
-                  (click)="openMaps(prestataire)"
-                >
-                  Voir
-                </button>
-              </td>
-              <td class="actions-column">
-                <button type="button" (click)="openEditForm(prestataire)">Modifier</button>
-                <button
-                  type="button"
-                  class="secondary"
-                  (click)="togglePrestataireStatus(prestataire)"
-                  [disabled]="mutationInProgress() === prestataire.id"
-                >
-                  {{ prestataire.desactive ? 'Reactiver' : 'Desactiver' }}
-                </button>
-                <button
-                  type="button"
-                  class="danger"
-                  (click)="deletePrestataire(prestataire)"
-                  [disabled]="deleteInProgress() === prestataire.id"
-                >
-                  Supprimer
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div
-          class="pagination-bar"
-          *ngIf="!listLoading() && !listError() && filteredPrestataires().length"
-        >
-          <div class="page-size">
-            <label for="prestataire-page-size">Elements par page</label>
-            <select
-              id="prestataire-page-size"
-              [value]="pageSize()"
-              (change)="onPageSizeChange($any($event.target).value)"
-            >
-              <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
-            </select>
-          </div>
-          <div class="pagination-controls">
-            <button
-              type="button"
-              class="secondary"
-              (click)="goToPreviousPage()"
-              [disabled]="currentPage() === 1"
-            >
-              Precedent
-            </button>
-            <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
-            <button
-              type="button"
-              class="secondary"
-              (click)="goToNextPage()"
-              [disabled]="currentPage() >= totalPages()"
-            >
-              Suivant
-            </button>
-          </div>
-          <div class="pagination-summary">
-            {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} prestataires
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-4">
+              <label for="prestataire-search" class="form-label">Recherche</label>
+              <input
+                id="prestataire-search"
+                type="search"
+                class="form-control"
+                [formControl]="searchControl"
+                placeholder="Denomination, telephone, email..."
+              />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-2">
+              <label for="prestataire-status" class="form-label">Statut</label>
+              <select
+                id="prestataire-status"
+                class="form-select"
+                [value]="statusFilter()"
+                (change)="onStatusFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option value="active">Actifs</option>
+                <option value="inactive">Desactives</option>
+              </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-2">
+              <label for="prestataire-type" class="form-label">Type</label>
+              <select
+                id="prestataire-type"
+                class="form-select"
+                [value]="typeFilter()"
+                (change)="onTypeFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option *ngFor="let option of typesOptions" [value]="option.value">{{ option.label }}</option>
+              </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-2">
+              <label for="prestataire-sector" class="form-label">Secteur</label>
+              <select
+                id="prestataire-sector"
+                class="form-select"
+                [value]="sectorFilter()"
+                (change)="onSectorFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option *ngFor="let option of sectorOptions" [value]="option.value">{{ option.label }}</option>
+              </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-2">
+              <label for="prestataire-department" class="form-label">Departement</label>
+              <select
+                id="prestataire-department"
+                class="form-select"
+                [value]="departmentFilter() === 'all' ? 'all' : departmentFilter()"
+                (change)="onDepartmentFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous les departements</option>
+                <option *ngFor="let department of departments()" [value]="department.id">
+                  {{ department.name }}
+                </option>
+              </select>
+              <div class="form-text text-muted" *ngIf="departmentsLoading()">Chargement des departements...</div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-2 d-flex align-items-end">
+              <button class="btn btn-outline-secondary w-100" type="button" (click)="onClearFilters()">
+                Reinitialiser
+              </button>
+            </div>
           </div>
         </div>
+      </div>
 
-        <p *ngIf="!listLoading() && !listError() && !filteredPrestataires().length" class="info">
-          Aucun prestataire ne correspond aux criteres.
-        </p>
-      </section>
+      <ng-container *ngIf="feedback()">
+        <div class="alert" [ngClass]="feedback()?.kind === 'error' ? 'alert-danger' : 'alert-success'">
+          {{ feedback()?.text }}
+        </div>
+      </ng-container>
 
-      <section class="form-modal" *ngIf="formVisible()">
-        <div class="form-modal__backdrop" (click)="closeForm()" aria-hidden="true"></div>
-        <div class="form-modal__panel" role="dialog" aria-modal="true">
-          <header class="form-modal__header">
-            <h2>{{ formTitle() }}</h2>
-            <button type="button" class="link-button" (click)="closeForm()">Fermer</button>
-          </header>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div *ngIf="listLoading()" class="text-center py-4 text-muted">
+            Chargement des prestataires...
+          </div>
 
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="form-grid">
-              <div class="field">
-                <label for="form-department">Departement</label>
-                <select id="form-department" formControlName="department_id">
-                  <option [ngValue]="null" disabled>-- Selectionner --</option>
-                  <option *ngFor="let department of departments()" [ngValue]="department.id">
-                    {{ department.name }}
-                    <ng-container *ngIf="department.region?.name">
-                      ({{ department.region?.name }})
-                    </ng-container>
-                  </option>
-                </select>
-                <small *ngIf="departmentsLoading()">Chargement des departements...</small>
-                <small
-                  *ngIf="
-                    !departmentsLoading() &&
-                    form.controls.department_id.invalid &&
-                    (form.controls.department_id.dirty || form.controls.department_id.touched)
-                  "
+          <ng-container *ngIf="!listLoading()">
+            <div *ngIf="listError()" class="alert alert-danger mb-0">
+              {{ listError() }}
+            </div>
+
+            <ng-container *ngIf="!listError()">
+              <ng-container *ngIf="filteredPrestataires().length; else noPrestataire">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th scope="col">Denomination</th>
+                        <th scope="col">Type / Secteur</th>
+                        <th scope="col">Departement</th>
+                        <th scope="col">Classification</th>
+                        <th scope="col">Contact</th>
+                        <th scope="col">Telephone</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Date agrement</th>
+                        <th scope="col">Lien Maps</th>
+                        <th scope="col" class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let prestataire of paginatedPrestataires(); trackBy: trackByPrestataireId">
+                        <td>
+                          <div class="fw-semibold">{{ prestataire.denomination }}</div>
+                          <div class="text-muted small">{{ prestataire.adresse || '--' }}</div>
+                        </td>
+                        <td>
+                          <div>{{ prestataire.type || '--' }}</div>
+                          <div class="text-muted small">
+                            {{ prestataire.public_prive ? (prestataire.public_prive === 'public' ? 'Public' : 'Prive') : '--' }}
+                          </div>
+                        </td>
+                        <td>{{ prestataire.department?.name || 'Non defini' }}</td>
+                        <td>{{ prestataire.classification?.classif || '--' }}</td>
+                        <td>
+                          <div>{{ prestataire.contact_personne || '--' }}</div>
+                          <div class="text-muted small">{{ prestataire.tel_contact_personne || '--' }}</div>
+                        </td>
+                        <td>
+                          <div>{{ prestataire.telephone || '--' }}</div>
+                          <div class="text-muted small">{{ prestataire.email || '--' }}</div>
+                        </td>
+                        <td>
+                          <span class="badge" [ngClass]="prestataire.desactive ? 'text-bg-secondary' : 'text-bg-success'">
+                            {{ prestataire.desactive ? 'Desactive' : 'Actif' }}
+                          </span>
+                        </td>
+                        <td>{{ prestataire.date_agreement || '--' }}</td>
+                        <td>
+                          <a
+                            *ngIf="prestataire.url_mpas; else noMap"
+                            [href]="prestataire.url_mpas"
+                            target="_blank"
+                            rel="noopener"
+                            class="btn btn-sm btn-outline-primary"
+                          >
+                            Ouvrir
+                          </a>
+                          <ng-template #noMap>
+                            <span class="text-muted small">--</span>
+                          </ng-template>
+                        </td>
+                        <td class="text-end">
+                          <div class="d-flex justify-content-end flex-wrap gap-2">
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-primary"
+                              (click)="openEditForm(prestataire)"
+                            >
+                              Modifier
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm"
+                              [ngClass]="prestataire.desactive ? 'btn-outline-success' : 'btn-outline-warning'"
+                              (click)="togglePrestataireStatus(prestataire)"
+                              [disabled]="mutationInProgress() === prestataire.id"
+                            >
+                              {{ prestataire.desactive ? 'Reactiver' : 'Desactiver' }}
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              (click)="deletePrestataire(prestataire)"
+                              [disabled]="deleteInProgress() === prestataire.id"
+                            >
+                              Supprimer
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div
+                  class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 mt-3"
                 >
-                  Departement obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['department_id']">
-                  {{ apiErrors()['department_id'].join(' ') }}
-                </small>
-              </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <label for="prestataire-page-size" class="form-label mb-0 small text-muted">Elements par page</label>
+                    <select
+                      id="prestataire-page-size"
+                      class="form-select form-select-sm"
+                      style="width: auto"
+                      [value]="pageSize()"
+                      (change)="onPageSizeChange($any($event.target).value)"
+                    >
+                      <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
+                    </select>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="goToPreviousPage()"
+                      [disabled]="currentPage() === 1"
+                    >
+                      Precedent
+                    </button>
+                    <span class="text-muted small">Page {{ currentPage() }} / {{ totalPages() }}</span>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="goToNextPage()"
+                      [disabled]="currentPage() >= totalPages()"
+                    >
+                      Suivant
+                    </button>
+                  </div>
+                  <div class="text-muted small">
+                    {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} prestataires
+                  </div>
+                </div>
+              </ng-container>
 
-              <div class="field">
-                <label for="form-classification">Classification</label>
-                <select id="form-classification" formControlName="classification_id">
-                  <option [ngValue]="null" disabled>-- Selectionner --</option>
-                  <option *ngFor="let classification of classifications()" [ngValue]="classification.id">
-                    {{ classification.classif }}
-                  </option>
-                </select>
-                <small *ngIf="classificationsLoading()">Chargement des classifications...</small>
-                <small
-                  *ngIf="
-                    !classificationsLoading() &&
-                    form.controls.classification_id.invalid &&
-                    (form.controls.classification_id.dirty || form.controls.classification_id.touched)
-                  "
-                >
-                  Classification obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['classification_id']">
-                  {{ apiErrors()['classification_id'].join(' ') }}
-                </small>
-              </div>
+              <ng-template #noPrestataire>
+                <div class="alert alert-info mb-0">Aucun prestataire ne correspond aux criteres.</div>
+              </ng-template>
+            </ng-container>
+          </ng-container>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
 
-              <div class="field">
-                <label for="form-type">Type</label>
-                <select id="form-type" formControlName="type">
+<ng-container *ngIf="formVisible()">
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="prestataireModal">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="prestataireModal">
+            {{ selectedPrestataire() ? 'Modifier un prestataire' : 'Nouveau prestataire' }}
+          </h2>
+          <button type="button" class="btn-close" aria-label="Fermer" (click)="closeForm()"></button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12 col-lg-4">
+                <label for="form-type" class="form-label">Type<span class="text-danger">*</span></label>
+                <select id="form-type" class="form-select" formControlName="type">
                   <option [ngValue]="null" disabled>-- Selectionner --</option>
                   <option *ngFor="let option of typesOptions" [ngValue]="option.value">
                     {{ option.label }}
                   </option>
                 </select>
-                <small
-                  *ngIf="
-                    form.controls.type.invalid &&
-                    (form.controls.type.dirty || form.controls.type.touched)
-                  "
+                <div
+                  class="form-text text-danger"
+                  *ngIf="form.controls.type.invalid && (form.controls.type.dirty || form.controls.type.touched)"
                 >
                   Type obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['type']">{{ apiErrors()['type'].join(' ') }}</small>
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['type']">{{ apiErrors()['type'].join(' ') }}</div>
               </div>
 
-              <div class="field">
-                <label for="form-denomination">Denomination</label>
-                <input id="form-denomination" type="text" formControlName="denomination" maxlength="255" />
-                <small
+              <div class="col-12 col-lg-4">
+                <label for="form-department" class="form-label">Departement<span class="text-danger">*</span></label>
+                <select id="form-department" class="form-select" formControlName="department_id">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let department of departments()" [ngValue]="department.id">
+                    {{ department.name }}
+                  </option>
+                </select>
+                <div
+                  class="form-text text-danger"
+                  *ngIf="
+                    form.controls.department_id.invalid &&
+                    (form.controls.department_id.dirty || form.controls.department_id.touched)
+                  "
+                >
+                  Departement obligatoire.
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['department_id']">
+                  {{ apiErrors()['department_id'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4">
+                <label for="form-classification" class="form-label">Classification</label>
+                <select id="form-classification" class="form-select" formControlName="classification_id">
+                  <option [ngValue]="null">-- Selectionner --</option>
+                  <option *ngFor="let classification of classifications()" [ngValue]="classification.id">
+                    {{ classification.classif }}
+                  </option>
+                </select>
+                <div class="form-text text-danger" *ngIf="apiErrors()['classification_id']">
+                  {{ apiErrors()['classification_id'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4">
+                <label for="form-sector" class="form-label">Secteur</label>
+                <select id="form-sector" class="form-select" formControlName="public_prive">
+                  <option [ngValue]="null">-- Selectionner --</option>
+                  <option *ngFor="let option of sectorOptions" [ngValue]="option.value">{{ option.label }}</option>
+                </select>
+                <div class="form-text text-danger" *ngIf="apiErrors()['public_prive']">
+                  {{ apiErrors()['public_prive'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4">
+                <label for="form-denomination" class="form-label">Denomination<span class="text-danger">*</span></label>
+                <input
+                  id="form-denomination"
+                  type="text"
+                  class="form-control"
+                  formControlName="denomination"
+                  maxlength="255"
+                />
+                <div
+                  class="form-text text-danger"
                   *ngIf="
                     form.controls.denomination.invalid &&
                     (form.controls.denomination.dirty || form.controls.denomination.touched)
                   "
                 >
                   Denomination obligatoire (255 caracteres max).
-                </small>
-                <small *ngIf="apiErrors()['denomination']">
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['denomination']">
                   {{ apiErrors()['denomination'].join(' ') }}
-                </small>
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-adresse">Adresse</label>
-                <input id="form-adresse" type="text" formControlName="adresse" maxlength="255" />
-                <small
-                  *ngIf="
-                    form.controls.adresse.invalid &&
-                    (form.controls.adresse.dirty || form.controls.adresse.touched)
-                  "
+              <div class="col-12 col-lg-4">
+                <label for="form-adresse" class="form-label">Adresse</label>
+                <input
+                  id="form-adresse"
+                  type="text"
+                  class="form-control"
+                  formControlName="adresse"
+                  maxlength="255"
+                />
+                <div
+                  class="form-text text-danger"
+                  *ngIf="form.controls.adresse.invalid && (form.controls.adresse.dirty || form.controls.adresse.touched)"
                 >
                   Adresse obligatoire (255 caracteres max).
-                </small>
-                <small *ngIf="apiErrors()['adresse']">{{ apiErrors()['adresse'].join(' ') }}</small>
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['adresse']">
+                  {{ apiErrors()['adresse'].join(' ') }}
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-telephone">Telephone</label>
-                <input id="form-telephone" type="text" formControlName="telephone" maxlength="50" />
-                <small
+              <div class="col-12 col-lg-4">
+                <label for="form-telephone" class="form-label">Telephone</label>
+                <input
+                  id="form-telephone"
+                  type="text"
+                  class="form-control"
+                  formControlName="telephone"
+                  maxlength="50"
+                />
+                <div
+                  class="form-text text-danger"
                   *ngIf="
                     form.controls.telephone.invalid &&
                     (form.controls.telephone.dirty || form.controls.telephone.touched)
                   "
                 >
                   Telephone obligatoire (50 caracteres max).
-                </small>
-                <small *ngIf="apiErrors()['telephone']">
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['telephone']">
                   {{ apiErrors()['telephone'].join(' ') }}
-                </small>
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-email">Email</label>
-                <input id="form-email" type="email" formControlName="email" maxlength="255" />
-                <small *ngIf="form.controls.email.invalid && (form.controls.email.dirty || form.controls.email.touched)">
+              <div class="col-12 col-lg-4">
+                <label for="form-email" class="form-label">Email</label>
+                <input
+                  id="form-email"
+                  type="email"
+                  class="form-control"
+                  formControlName="email"
+                  maxlength="255"
+                />
+                <div
+                  class="form-text text-danger"
+                  *ngIf="form.controls.email.invalid && (form.controls.email.dirty || form.controls.email.touched)"
+                >
                   Adresse email invalide.
-                </small>
-                <small *ngIf="apiErrors()['email']">{{ apiErrors()['email'].join(' ') }}</small>
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['email']">
+                  {{ apiErrors()['email'].join(' ') }}
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-contact-personne">Contact</label>
-                <input id="form-contact-personne" type="text" formControlName="contact_personne" maxlength="255" />
-                <small *ngIf="apiErrors()['contact_personne']">
+              <div class="col-12 col-lg-4">
+                <label for="form-contact-personne" class="form-label">Contact</label>
+                <input
+                  id="form-contact-personne"
+                  type="text"
+                  class="form-control"
+                  formControlName="contact_personne"
+                  maxlength="255"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['contact_personne']">
                   {{ apiErrors()['contact_personne'].join(' ') }}
-                </small>
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-contact-telephone">Telephone contact</label>
-                <input id="form-contact-telephone" type="text" formControlName="tel_contact_personne" maxlength="50" />
-                <small *ngIf="apiErrors()['tel_contact_personne']">
+              <div class="col-12 col-lg-4">
+                <label for="form-contact-telephone" class="form-label">Telephone contact</label>
+                <input
+                  id="form-contact-telephone"
+                  type="text"
+                  class="form-control"
+                  formControlName="tel_contact_personne"
+                  maxlength="50"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['tel_contact_personne']">
                   {{ apiErrors()['tel_contact_personne'].join(' ') }}
-                </small>
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-date-agreement">Date agrement</label>
-                <input id="form-date-agreement" type="date" formControlName="date_agreement" />
-                <small *ngIf="apiErrors()['date_agreement']">
+              <div class="col-12 col-lg-4">
+                <label for="form-date-agreement" class="form-label">Date agrement</label>
+                <input
+                  id="form-date-agreement"
+                  type="date"
+                  class="form-control"
+                  formControlName="date_agreement"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['date_agreement']">
                   {{ apiErrors()['date_agreement'].join(' ') }}
-                </small>
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-sector">Secteur</label>
-                <select id="form-sector" formControlName="public_prive">
-                  <option [ngValue]="null">-- Selectionner --</option>
-                  <option *ngFor="let option of sectorOptions" [ngValue]="option.value">{{ option.label }}</option>
-                </select>
-                <small *ngIf="apiErrors()['public_prive']">{{ apiErrors()['public_prive'].join(' ') }}</small>
+              <div class="col-12 col-lg-4">
+                <label for="form-url" class="form-label">Lien Maps (URL)</label>
+                <input
+                  id="form-url"
+                  type="url"
+                  class="form-control"
+                  formControlName="url_mpas"
+                  maxlength="2048"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['url_mpas']">
+                  {{ apiErrors()['url_mpas'].join(' ') }}
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-url">Lien Maps (URL)</label>
-                <input id="form-url" type="url" formControlName="url_mpas" maxlength="2048" />
-                <small *ngIf="apiErrors()['url_mpas']">{{ apiErrors()['url_mpas'].join(' ') }}</small>
-              </div>
-
-              <div class="field checkbox-field">
-                <label>
-                  <input type="checkbox" formControlName="desactive" />
-                  Marquer comme desactive
-                </label>
+              <div class="col-12 col-lg-4 d-flex align-items-center">
+                <div class="form-check">
+                  <input id="form-desactive" type="checkbox" class="form-check-input" formControlName="desactive" />
+                  <label class="form-check-label" for="form-desactive">Marquer comme desactive</label>
+                </div>
               </div>
             </div>
+          </div>
 
-            <footer class="form-actions">
-              <button type="button" class="secondary" (click)="closeForm()">Annuler</button>
-              <button type="submit" [disabled]="formSubmitting()">
-                {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
-              </button>
-            </footer>
-          </form>
-        </div>
-      </section>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeForm()" [disabled]="formSubmitting()">
+              Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="formSubmitting()">
+              {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
-  </section>
-</main>
+  </div>
+</ng-container>

@@ -1,356 +1,518 @@
-<main class="admin-layout">
-  <aside class="admin-sidebar">
-    <div class="sidebar-header">
-      <h2>Pilotage</h2>
-      <p>Navigation rapide dans l'espace d'administration.</p>
-    </div>
-    <nav class="sidebar-nav">
-      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
-      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
-      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
-      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
-      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
-      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
-      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
-      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
-      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
-      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
-    </nav>
-  </aside>
+<div class="container-fluid py-4">
+  <div class="row g-4">
+    <aside class="col-12 col-lg-3 col-xl-2">
+      <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark h-100 rounded-3">
+        <h2 class="fs-5 mb-3 text-white">Navigation</h2>
+        <nav class="nav nav-pills flex-column gap-1">
+          <a
+            routerLink="/entreprises"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des entreprises
+          </a>
+          <a
+            routerLink="/prestataires"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des prestataires
+          </a>
+          <a
+            routerLink="/medicaments"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des medicaments
+          </a>
+          <a
+            routerLink="/adherents"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des adherents
+          </a>
+          <a
+            routerLink="/ayants-droit"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des ayants droit
+          </a>
+          <a
+            routerLink="/communes"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des communes
+          </a>
+          <a
+            routerLink="/mutuelles"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des mutuelles
+          </a>
+          <a
+            routerLink="/users"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des utilisateurs
+          </a>
+          <a
+            routerLink="/reports"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Rapports et statistiques
+          </a>
+          <a
+            routerLink="/settings"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Parametres systeme
+          </a>
+        </nav>
+      </div>
+    </aside>
 
-  <section class="admin-content">
-    <div class="medicaments-page">
-      <header class="page-header">
+    <section class="col-12 col-lg-9 col-xl-10">
+      <div
+        class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4"
+      >
         <div>
-          <h1>Medicaments</h1>
-          <p>Suivre et administrer le catalogue des medicaments.</p>
+          <h1 class="h3 mb-1">Medicaments</h1>
+          <p class="text-muted mb-0">
+            Administrer le catalogue des medicaments et ajuster leurs parametres.
+          </p>
         </div>
-        <button type="button" (click)="openCreateForm()">Nouveau medicament</button>
-      </header>
-
-      <div class="filters-bar">
-        <div class="search-field">
-          <label for="medicament-search">Recherche</label>
-          <input
-            id="medicament-search"
-            type="search"
-            [formControl]="searchControl"
-            placeholder="Marque, code, DCI..."
-          />
-        </div>
-
-        <div class="filter-field">
-          <label for="medicament-statut">Statut</label>
-          <select
-            id="medicament-statut"
-            [value]="statutFilter()"
-            (change)="onStatutFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous</option>
-            <option value="actif">Actifs</option>
-            <option value="inactif">Inactifs</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="medicament-actif">Actif</label>
-          <select
-            id="medicament-actif"
-            [value]="actifFilter()"
-            (change)="onActifFilterChange($any($event.target).value)"
-          >
-            <option value="all">Tous</option>
-            <option value="true">Oui</option>
-            <option value="false">Non</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="medicament-exclusion">Exclusion</label>
-          <select
-            id="medicament-exclusion"
-            [value]="exclusionFilter()"
-            (change)="onExclusionFilterChange($any($event.target).value)"
-          >
-            <option value="all">Toutes</option>
-            <option value="true">Exclus</option>
-            <option value="false">Inclus</option>
-          </select>
-        </div>
-
-        <button type="button" class="link-button reset-btn" (click)="onClearFilters()">
-          Reinitialiser
+        <button class="btn btn-primary" type="button" (click)="openCreateForm()">
+          Nouveau medicament
         </button>
       </div>
 
-      <div class="feedback" *ngIf="feedback()" [class.feedback--error]="feedback()?.kind === 'error'">
-        {{ feedback()?.text }}
-      </div>
-
-      <section class="table-wrapper" aria-live="polite">
-        <p *ngIf="listLoading()" class="info">Chargement des medicaments...</p>
-        <p *ngIf="listError()" class="error">{{ listError() }}</p>
-
-        <table
-          *ngIf="!listLoading() && !listError() && filteredMedicaments().length"
-          class="medicaments-table"
-        >
-          <thead>
-            <tr>
-              <th scope="col">Marque</th>
-              <th scope="col">DCI</th>
-              <th scope="col">Code</th>
-              <th scope="col">Forme</th>
-              <th scope="col">Voie</th>
-              <th scope="col">Dosage</th>
-              <th scope="col">Prix vente HT</th>
-              <th scope="col">Statut</th>
-              <th scope="col">Actif</th>
-              <th scope="col">Exclusion</th>
-              <th scope="col">Mis a jour le</th>
-              <th scope="col" class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let medicament of paginatedMedicaments(); trackBy: trackByMedicamentId">
-              <td>
-                <span class="marque">{{ medicament.marque || '--' }}</span>
-                <span class="presentation">{{ medicament.presentation || '' }}</span>
-              </td>
-              <td>{{ medicament.dci_temp || '--' }}</td>
-              <td>{{ medicament.code || '--' }}</td>
-              <td>{{ medicament.forme || '--' }}</td>
-              <td>{{ medicament.voie || '--' }}</td>
-              <td>{{ medicament.dosage_temp || medicament.dosage_val || '--' }}</td>
-              <td>{{ medicament.prix_vente_ht || '--' }}</td>
-              <td>
-                <span class="badge" [class.badge--inactive]="medicament.statut_temp === 'inactif'">
-                  {{ medicament.statut_temp || 'actif' }}
-                </span>
-              </td>
-              <td>
-                <span class="status" [class.status--inactive]="!medicament.actif">
-                  {{ medicament.actif ? 'Oui' : 'Non' }}
-                </span>
-              </td>
-              <td>
-                <span class="status" [class.status--inactive]="medicament.exclusion">
-                  {{ medicament.exclusion ? 'Oui' : 'Non' }}
-                </span>
-              </td>
-              <td>{{ medicament.updated_at ? (medicament.updated_at | date: 'short') : '--' }}</td>
-              <td class="actions-column">
-                <button type="button" (click)="openEditForm(medicament)">Modifier</button>
-                <button
-                  type="button"
-                  class="secondary"
-                  (click)="toggleActif(medicament)"
-                  [disabled]="mutationInProgress() === medicament.id"
-                >
-                  {{ medicament.actif ? 'Desactiver' : 'Activer' }}
-                </button>
-                <button
-                  type="button"
-                  class="secondary"
-                  (click)="toggleExclusion(medicament)"
-                  [disabled]="mutationInProgress() === medicament.id"
-                >
-                  {{ medicament.exclusion ? 'Inclure' : 'Exclure' }}
-                </button>
-                <button
-                  type="button"
-                  class="danger"
-                  (click)="deleteMedicament(medicament)"
-                  [disabled]="deleteInProgress() === medicament.id"
-                >
-                  Supprimer
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div
-          class="pagination-bar"
-          *ngIf="!listLoading() && !listError() && filteredMedicaments().length"
-        >
-          <div class="page-size">
-            <label for="medicament-page-size">Elements par page</label>
-            <select
-              id="medicament-page-size"
-              [value]="pageSize()"
-              (change)="onPageSizeChange($any($event.target).value)"
-            >
-              <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
-            </select>
-          </div>
-          <div class="pagination-controls">
-            <button
-              type="button"
-              class="secondary"
-              (click)="goToPreviousPage()"
-              [disabled]="currentPage() === 1"
-            >
-              Precedent
-            </button>
-            <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
-            <button
-              type="button"
-              class="secondary"
-              (click)="goToNextPage()"
-              [disabled]="currentPage() >= totalPages()"
-            >
-              Suivant
-            </button>
-          </div>
-          <div class="pagination-summary">
-            {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} medicaments
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-6 col-lg-4">
+              <label for="medicament-search" class="form-label">Recherche</label>
+              <input
+                id="medicament-search"
+                type="search"
+                class="form-control"
+                [formControl]="searchControl"
+                placeholder="Marque, code, DCI..."
+              />
+            </div>
+            <div class="col-12 col-md-4 col-lg-2">
+              <label for="medicament-statut" class="form-label">Statut</label>
+              <select
+                id="medicament-statut"
+                class="form-select"
+                [value]="statutFilter()"
+                (change)="onStatutFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option *ngFor="let option of statutOptions" [value]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4 col-lg-3">
+              <label for="medicament-actif" class="form-label">Etat d'activation</label>
+              <select
+                id="medicament-actif"
+                class="form-select"
+                [value]="actifFilter()"
+                (change)="onActifFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option value="true">Actifs</option>
+                <option value="false">Inactifs</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4 col-lg-3">
+              <label for="medicament-exclusion" class="form-label">Exclusion</label>
+              <select
+                id="medicament-exclusion"
+                class="form-select"
+                [value]="exclusionFilter()"
+                (change)="onExclusionFilterChange($any($event.target).value)"
+              >
+                <option value="all">Tous</option>
+                <option value="true">Exclus</option>
+                <option value="false">Disponibles</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-12 col-lg-2 d-flex align-items-end">
+              <button class="btn btn-outline-secondary w-100" type="button" (click)="onClearFilters()">
+                Reinitialiser
+              </button>
+            </div>
           </div>
         </div>
+      </div>
 
-        <p *ngIf="!listLoading() && !listError() && !filteredMedicaments().length" class="info">
-          Aucun medicament ne correspond aux criteres.
-        </p>
-      </section>
+      <ng-container *ngIf="feedback()">
+        <div class="alert" [ngClass]="feedback()?.kind === 'error' ? 'alert-danger' : 'alert-success'">
+          {{ feedback()?.text }}
+        </div>
+      </ng-container>
 
-      <section class="form-modal" *ngIf="formVisible()">
-        <div class="form-modal__backdrop" (click)="closeForm()" aria-hidden="true"></div>
-        <div class="form-modal__panel" role="dialog" aria-modal="true">
-          <header class="form-modal__header">
-            <h2>{{ selectedMedicament() ? 'Modifier un medicament' : 'Nouveau medicament' }}</h2>
-            <button type="button" class="link-button" (click)="closeForm()">Fermer</button>
-          </header>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div *ngIf="listLoading()" class="text-center py-4 text-muted">
+            Chargement des medicaments...
+          </div>
 
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="form-grid">
-              <div class="field">
-                <label for="form-marque">Marque</label>
-                <input id="form-marque" type="text" formControlName="marque" maxlength="255" />
-                <small *ngIf="apiErrors()['marque']">{{ apiErrors()['marque'].join(' ') }}</small>
+          <ng-container *ngIf="!listLoading()">
+            <div *ngIf="listError()" class="alert alert-danger mb-0">
+              {{ listError() }}
+            </div>
+
+            <ng-container *ngIf="!listError()">
+              <ng-container *ngIf="filteredMedicaments().length; else noMedicament">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th scope="col">Marque / Code</th>
+                        <th scope="col">DCI</th>
+                        <th scope="col">Forme / Voie</th>
+                        <th scope="col">Dosage</th>
+                        <th scope="col">Prix (HT / Ref.)</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Actif</th>
+                        <th scope="col">Exclusion</th>
+                        <th scope="col">Derniere MAJ</th>
+                        <th scope="col" class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let medicament of paginatedMedicaments(); trackBy: trackByMedicamentId">
+                        <td>
+                          <div class="fw-semibold">
+                            {{ medicament.marque || medicament.code || 'Non renseigne' }}
+                          </div>
+                          <div class="text-muted small" *ngIf="medicament.code">
+                            Code: {{ medicament.code }}
+                          </div>
+                        </td>
+                        <td>{{ medicament.dci_temp || '--' }}</td>
+                        <td>
+                          <div>{{ medicament.forme || '--' }}</div>
+                          <div class="text-muted small">{{ medicament.voie || '--' }}</div>
+                        </td>
+                        <td>
+                          <div>{{ medicament.dosage_temp || medicament.dosage_val || '--' }}</div>
+                        </td>
+                        <td>
+                          <div>{{ medicament.prix_vente_ht || '--' }}</div>
+                          <div class="text-muted small">
+                            {{ medicament.prix_reference_temp || '--' }}
+                          </div>
+                        </td>
+                        <td>
+                          <span
+                            class="badge"
+                            [ngClass]="medicament.statut_temp === 'inactif' ? 'text-bg-secondary' : 'text-bg-success'"
+                          >
+                            {{ medicament.statut_temp || 'actif' }}
+                          </span>
+                        </td>
+                        <td>
+                          <span class="badge" [ngClass]="medicament.actif ? 'text-bg-success' : 'text-bg-warning'">
+                            {{ medicament.actif ? 'Actif' : 'Inactif' }}
+                          </span>
+                        </td>
+                        <td>
+                          <span class="badge" [ngClass]="medicament.exclusion ? 'text-bg-danger' : 'text-bg-info'">
+                            {{ medicament.exclusion ? 'Exclu' : 'Disponible' }}
+                          </span>
+                        </td>
+                        <td>{{ medicament.updated_at ? (medicament.updated_at | date: 'short') : '--' }}</td>
+                        <td class="text-end">
+                          <div class="d-flex justify-content-end flex-wrap gap-2">
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-primary"
+                              (click)="openEditForm(medicament)"
+                            >
+                              Modifier
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm"
+                              [ngClass]="medicament.actif ? 'btn-outline-warning' : 'btn-outline-success'"
+                              (click)="toggleActif(medicament)"
+                              [disabled]="mutationInProgress() === medicament.id"
+                            >
+                              {{ medicament.actif ? 'Desactiver' : 'Activer' }}
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm"
+                              [ngClass]="medicament.exclusion ? 'btn-outline-success' : 'btn-outline-danger'"
+                              (click)="toggleExclusion(medicament)"
+                              [disabled]="mutationInProgress() === medicament.id"
+                            >
+                              {{ medicament.exclusion ? 'Retirer exclusion' : 'Exclure' }}
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              (click)="deleteMedicament(medicament)"
+                              [disabled]="deleteInProgress() === medicament.id"
+                            >
+                              Supprimer
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div
+                  class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 mt-3"
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <label for="medicament-page-size" class="form-label mb-0 small text-muted">Elements / page</label>
+                    <select
+                      id="medicament-page-size"
+                      class="form-select form-select-sm"
+                      style="width: auto"
+                      [value]="pageSize()"
+                      (change)="onPageSizeChange($any($event.target).value)"
+                    >
+                      <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
+                    </select>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="goToPreviousPage()"
+                      [disabled]="currentPage() === 1"
+                    >
+                      Precedent
+                    </button>
+                    <span class="text-muted small">Page {{ currentPage() }} / {{ totalPages() }}</span>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="goToNextPage()"
+                      [disabled]="currentPage() >= totalPages()"
+                    >
+                      Suivant
+                    </button>
+                  </div>
+                  <div class="text-muted small">
+                    {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} medicaments
+                  </div>
+                </div>
+              </ng-container>
+
+              <ng-template #noMedicament>
+                <div class="alert alert-info mb-0">Aucun medicament ne correspond aux criteres.</div>
+              </ng-template>
+            </ng-container>
+          </ng-container>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<ng-container *ngIf="formVisible()">
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="medicamentModal">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="medicamentModal">
+            {{ selectedMedicament() ? 'Modifier un medicament' : 'Nouveau medicament' }}
+          </h2>
+          <button type="button" class="btn-close" aria-label="Fermer" (click)="closeForm()"></button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-marque" class="form-label">Marque</label>
+                <input id="form-marque" type="text" class="form-control" formControlName="marque" maxlength="255" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['marque']">
+                  {{ apiErrors()['marque'].join(' ') }}
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-code" class="form-label">Code</label>
+                <input id="form-code" type="text" class="form-control" formControlName="code" maxlength="255" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['code']">
+                  {{ apiErrors()['code'].join(' ') }}
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-dci" class="form-label">DCI</label>
+                <input id="form-dci" type="text" class="form-control" formControlName="dci_temp" maxlength="255" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['dci_temp']">
+                  {{ apiErrors()['dci_temp'].join(' ') }}
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-code">Code</label>
-                <input id="form-code" type="text" formControlName="code" maxlength="255" />
-                <small *ngIf="apiErrors()['code']">{{ apiErrors()['code'].join(' ') }}</small>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-forme" class="form-label">Forme</label>
+                <input id="form-forme" type="text" class="form-control" formControlName="forme" maxlength="255" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['forme']">
+                  {{ apiErrors()['forme'].join(' ') }}
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-voie" class="form-label">Voie</label>
+                <input id="form-voie" type="text" class="form-control" formControlName="voie" maxlength="60" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['voie']">
+                  {{ apiErrors()['voie'].join(' ') }}
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-dosage-val" class="form-label">Dosage valeur</label>
+                <input
+                  id="form-dosage-val"
+                  type="text"
+                  class="form-control"
+                  formControlName="dosage_val"
+                  maxlength="255"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['dosage_val']">
+                  {{ apiErrors()['dosage_val'].join(' ') }}
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-dci">DCI</label>
-                <input id="form-dci" type="text" formControlName="dci_temp" maxlength="255" />
-                <small *ngIf="apiErrors()['dci_temp']">{{ apiErrors()['dci_temp'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-forme">Forme</label>
-                <input id="form-forme" type="text" formControlName="forme" maxlength="255" />
-                <small *ngIf="apiErrors()['forme']">{{ apiErrors()['forme'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-voie">Voie</label>
-                <input id="form-voie" type="text" formControlName="voie" maxlength="60" />
-                <small *ngIf="apiErrors()['voie']">{{ apiErrors()['voie'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-dosage-val">Dosage (valeur)</label>
-                <input id="form-dosage-val" type="text" formControlName="dosage_val" maxlength="255" />
-                <small *ngIf="apiErrors()['dosage_val']">{{ apiErrors()['dosage_val'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-dosage-temp">Dosage (texte)</label>
-                <input id="form-dosage-temp" type="text" formControlName="dosage_temp" maxlength="255" />
-                <small *ngIf="apiErrors()['dosage_temp']">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-dosage-temp" class="form-label">Dosage (affichage)</label>
+                <input
+                  id="form-dosage-temp"
+                  type="text"
+                  class="form-control"
+                  formControlName="dosage_temp"
+                  maxlength="255"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['dosage_temp']">
                   {{ apiErrors()['dosage_temp'].join(' ') }}
-                </small>
+                </div>
               </div>
-
-              <div class="field">
-                <label for="form-presentation">Presentation</label>
-                <input id="form-presentation" type="text" formControlName="presentation" maxlength="255" />
-                <small *ngIf="apiErrors()['presentation']">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-presentation" class="form-label">Presentation</label>
+                <input
+                  id="form-presentation"
+                  type="text"
+                  class="form-control"
+                  formControlName="presentation"
+                  maxlength="255"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['presentation']">
                   {{ apiErrors()['presentation'].join(' ') }}
-                </small>
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-barcode" class="form-label">Code-barres</label>
+                <input
+                  id="form-barcode"
+                  type="text"
+                  class="form-control"
+                  formControlName="barcode"
+                  maxlength="32"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['barcode']">
+                  {{ apiErrors()['barcode'].join(' ') }}
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-barcode">Code-barres</label>
-                <input id="form-barcode" type="text" formControlName="barcode" maxlength="32" />
-                <small *ngIf="apiErrors()['barcode']">{{ apiErrors()['barcode'].join(' ') }}</small>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-atc" class="form-label">Code ATC</label>
+                <input id="form-atc" type="text" class="form-control" formControlName="atc_code" maxlength="50" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['atc_code']">
+                  {{ apiErrors()['atc_code'].join(' ') }}
+                </div>
               </div>
-
-              <div class="field">
-                <label for="form-atc">Code ATC</label>
-                <input id="form-atc" type="text" formControlName="atc_code" maxlength="50" />
-                <small *ngIf="apiErrors()['atc_code']">{{ apiErrors()['atc_code'].join(' ') }}</small>
-              </div>
-
-              <div class="field">
-                <label for="form-prix-vente">Prix vente HT</label>
-                <input id="form-prix-vente" type="text" formControlName="prix_vente_ht" maxlength="255" />
-                <small *ngIf="apiErrors()['prix_vente_ht']">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-prix-vente" class="form-label">Prix de vente HT</label>
+                <input
+                  id="form-prix-vente"
+                  type="text"
+                  class="form-control"
+                  formControlName="prix_vente_ht"
+                  maxlength="255"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['prix_vente_ht']">
                   {{ apiErrors()['prix_vente_ht'].join(' ') }}
-                </small>
+                </div>
               </div>
-
-              <div class="field">
-                <label for="form-prix-reference">Prix reference</label>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-prix-reference" class="form-label">Prix de reference</label>
                 <input
                   id="form-prix-reference"
                   type="text"
+                  class="form-control"
                   formControlName="prix_reference_temp"
                   maxlength="255"
                 />
-                <small *ngIf="apiErrors()['prix_reference_temp']">
+                <div class="form-text text-danger" *ngIf="apiErrors()['prix_reference_temp']">
                   {{ apiErrors()['prix_reference_temp'].join(' ') }}
-                </small>
+                </div>
               </div>
 
-              <div class="field">
-                <label for="form-statut">Statut</label>
-                <select id="form-statut" formControlName="statut_temp">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label for="form-statut" class="form-label">Statut</label>
+                <select id="form-statut" class="form-select" formControlName="statut_temp">
                   <option [ngValue]="null" disabled>-- Selectionner --</option>
                   <option *ngFor="let option of statutOptions" [ngValue]="option.value">
                     {{ option.label }}
                   </option>
                 </select>
-                <small
+                <div
+                  class="form-text text-danger"
                   *ngIf="
                     form.controls.statut_temp.invalid &&
                     (form.controls.statut_temp.dirty || form.controls.statut_temp.touched)
                   "
                 >
                   Statut obligatoire.
-                </small>
-                <small *ngIf="apiErrors()['statut_temp']">{{ apiErrors()['statut_temp'].join(' ') }}</small>
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['statut_temp']">
+                  {{ apiErrors()['statut_temp'].join(' ') }}
+                </div>
               </div>
 
-              <div class="field checkbox-field">
-                <label>
-                  <input type="checkbox" formControlName="actif" />
-                  Actif
-                </label>
+              <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center">
+                <div class="form-check">
+                  <input id="form-actif" type="checkbox" class="form-check-input" formControlName="actif" />
+                  <label class="form-check-label" for="form-actif">Actif</label>
+                </div>
               </div>
-
-              <div class="field checkbox-field">
-                <label>
-                  <input type="checkbox" formControlName="exclusion" />
-                  Exclure
-                </label>
+              <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center">
+                <div class="form-check">
+                  <input id="form-exclusion" type="checkbox" class="form-check-input" formControlName="exclusion" />
+                  <label class="form-check-label" for="form-exclusion">Exclu</label>
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['exclusion']">
+                  {{ apiErrors()['exclusion'].join(' ') }}
+                </div>
               </div>
             </div>
+          </div>
 
-            <footer class="form-actions">
-              <button type="button" class="secondary" (click)="closeForm()">Annuler</button>
-              <button type="submit" [disabled]="formSubmitting()">
-                {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
-              </button>
-            </footer>
-          </form>
-        </div>
-      </section>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">Annuler</button>
+            <button type="submit" class="btn btn-primary" [disabled]="formSubmitting()">
+              {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
-  </section>
-</main>
+  </div>
+</ng-container>

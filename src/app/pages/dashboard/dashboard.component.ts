@@ -10,7 +10,6 @@ import { RegionService } from '../../core/services/region.service';
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css',
   standalone: false
 })
 export class DashboardComponent implements OnInit {

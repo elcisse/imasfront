@@ -1,292 +1,450 @@
-<main class="admin-layout">
-  <aside class="admin-sidebar">
-    <div class="sidebar-header">
-      <h2>Pilotage</h2>
-      <p>Navigation rapide dans l'espace d'administration.</p>
-    </div>
-    <nav class="sidebar-nav">
-      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
-      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
-      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
-      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
-      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
-      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
-      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
-      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
-      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
-      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
-    </nav>
-  </aside>
+<div class="container-fluid py-4">
+  <div class="row g-4">
+    <aside class="col-12 col-lg-3 col-xl-2">
+      <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark h-100 rounded-3">
+        <h2 class="fs-5 mb-3 text-white">Navigation</h2>
+        <nav class="nav nav-pills flex-column gap-1">
+          <a
+            routerLink="/entreprises"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des entreprises
+          </a>
+          <a
+            routerLink="/prestataires"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des prestataires
+          </a>
+          <a
+            routerLink="/medicaments"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des medicaments
+          </a>
+          <a
+            routerLink="/adherents"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des adherents
+          </a>
+          <a
+            routerLink="/ayants-droit"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des ayants droit
+          </a>
+          <a
+            routerLink="/communes"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des communes
+          </a>
+          <a
+            routerLink="/mutuelles"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des mutuelles
+          </a>
+          <a
+            routerLink="/users"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des utilisateurs
+          </a>
+          <a
+            routerLink="/reports"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Rapports et statistiques
+          </a>
+          <a
+            routerLink="/settings"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Parametres systeme
+          </a>
+        </nav>
+      </div>
+    </aside>
 
-  <section class="admin-content">
-    <div class="mutuelles-page">
-  <header class="page-header">
-    <div>
-      <h1>Mutuelles</h1>
-      <p>Creer, mettre a jour et administrer les mutuelles.</p>
-    </div>
-    <button type="button" (click)="openCreateForm()">Nouvelle mutuelle</button>
-  </header>
-
-  <div class="filter-bar">
-    <div class="search-field">
-      <label for="mutuelle-search">Recherche</label>
-      <input
-        id="mutuelle-search"
-        type="search"
-        [formControl]="searchControl"
-        placeholder="Denomination, sigle, email..."
-      />
-    </div>
-
-    <div class="filter-field">
-      <label for="mutuelle-status">Statut</label>
-      <select
-        id="mutuelle-status"
-        [value]="statusFilter()"
-        (change)="onStatusFilterChange($any($event.target).value)"
+    <section class="col-12 col-lg-9 col-xl-10">
+      <div
+        class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4"
       >
-        <option value="all">Toutes</option>
-        <option value="active">Actives</option>
-        <option value="inactive">Desactivees</option>
-      </select>
-    </div>
+        <div>
+          <h1 class="h3 mb-1">Mutuelles</h1>
+          <p class="text-muted mb-0">Creer, mettre a jour et administrer les mutuelles.</p>
+        </div>
+        <button class="btn btn-primary" type="button" (click)="openCreateForm()">
+          Nouvelle mutuelle
+        </button>
+      </div>
 
-    <button type="button" class="link-button" (click)="onClearFilters()">Reinitialiser</button>
-  </div>
-
-  <div class="feedback" *ngIf="feedback()" [class.feedback--error]="feedback()?.kind === 'error'">
-    {{ feedback()?.text }}
-  </div>
-
-  <section class="mutuelles-list" aria-live="polite">
-    <p *ngIf="listLoading()" class="info">Chargement des mutuelles...</p>
-    <p *ngIf="listError()" class="error">{{ listError() }}</p>
-
-    <div
-      class="mutuelles-grid"
-      *ngIf="!listLoading() && !listError() && filteredMutuelles().length"
-    >
-      <article
-        class="mutuelle-card"
-        *ngFor="let mutuelle of filteredMutuelles(); trackBy: trackByMutuelleId"
-        [class.mutuelle-card--inactive]="mutuelle.desactive"
-      >
-        <header>
-          <div class="logo-wrapper" *ngIf="resolveLogoUrl(mutuelle.logo_path); else logoFallback">
-            <img
-              [src]="resolveLogoUrl(mutuelle.logo_path)!"
-              [alt]="mutuelle.denomination || mutuelle.sigle"
-            />
-          </div>
-          <ng-template #logoFallback>
-            <div class="logo-placeholder">
-              {{ (mutuelle.sigle || mutuelle.denomination || 'Mutuelle')[0] || 'M' }}
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-6 col-lg-4">
+              <label for="mutuelle-search" class="form-label">Recherche</label>
+              <input
+                id="mutuelle-search"
+                type="search"
+                class="form-control"
+                [formControl]="searchControl"
+                placeholder="Denomination, sigle, email..."
+              />
             </div>
-          </ng-template>
+            <div class="col-12 col-md-4 col-lg-3">
+              <label for="mutuelle-status" class="form-label">Statut</label>
+              <select
+                id="mutuelle-status"
+                class="form-select"
+                [value]="statusFilter()"
+                (change)="onStatusFilterChange($any($event.target).value)"
+              >
+                <option value="all">Toutes</option>
+                <option value="active">Actives</option>
+                <option value="inactive">Desactivees</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-2 col-lg-2 d-flex align-items-end">
+              <button class="btn btn-outline-secondary w-100" type="button" (click)="onClearFilters()">
+                Reinitialiser
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-          <div class="mutuelle-header-text">
-            <h2>{{ mutuelle.denomination || mutuelle.sigle }}</h2>
-            <p class="sigle" *ngIf="mutuelle.sigle">{{ mutuelle.sigle }}</p>
-            <p class="email" *ngIf="mutuelle.email">{{ mutuelle.email }}</p>
+      <ng-container *ngIf="feedback()">
+        <div class="alert" [ngClass]="feedback()?.kind === 'error' ? 'alert-danger' : 'alert-success'">
+          {{ feedback()?.text }}
+        </div>
+      </ng-container>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div *ngIf="listLoading()" class="text-center py-4 text-muted">
+            Chargement des mutuelles...
           </div>
 
-          <span class="status" [class.status--inactive]="mutuelle.desactive">
-            {{ mutuelle.desactive ? 'Desactivee' : 'Active' }}
-          </span>
-        </header>
+          <ng-container *ngIf="!listLoading()">
+            <div *ngIf="listError()" class="alert alert-danger mb-0">
+              {{ listError() }}
+            </div>
 
-        <dl class="mutuelle-details">
-          <div>
-            <dt>Adresse</dt>
-            <dd>{{ mutuelle.adresse || 'Non renseignee' }}</dd>
-          </div>
-          <div>
-            <dt>Telephone</dt>
-            <dd>{{ mutuelle.telephone || '--' }}</dd>
-          </div>
-          <div>
-            <dt>Numero agrement</dt>
-            <dd>{{ mutuelle.numero_agrement || '--' }}</dd>
-          </div>
-          <div>
-            <dt>Commune</dt>
-            <dd>
-              {{ mutuelle.commune?.name || 'Non definie' }}
-              <span *ngIf="mutuelle.commune?.department?.name">
-                - {{ mutuelle.commune?.department?.name }}
-              </span>
-              <span *ngIf="mutuelle.commune?.department?.region?.name">
-                ({{ mutuelle.commune?.department?.region?.name }})
-              </span>
-            </dd>
-          </div>
-          <div *ngIf="mutuelle.logo_path">
-            <dt>Chemin logo</dt>
-            <dd>{{ mutuelle.logo_path }}</dd>
-          </div>
-        </dl>
+            <ng-container *ngIf="!listError()">
+              <ng-container *ngIf="filteredMutuelles().length; else noMutuelle">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th scope="col">Mutuelle</th>
+                        <th scope="col">Contact</th>
+                        <th scope="col">Commune</th>
+                        <th scope="col">Numero agrement</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Derniere MAJ</th>
+                        <th scope="col" class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let mutuelle of filteredMutuelles(); trackBy: trackByMutuelleId">
+                        <td>
+                          <div class="d-flex align-items-center gap-3">
+                            <div class="flex-shrink-0">
+                              <ng-container *ngIf="resolveLogoUrl(mutuelle.logo_path) as logoUrl; else logoFallback">
+                                <img
+                                  [src]="logoUrl"
+                                  [alt]="mutuelle.denomination || mutuelle.sigle || 'Logo mutuelle'"
+                                  class="rounded-circle border"
+                                  style="width: 48px; height: 48px; object-fit: cover"
+                                />
+                              </ng-container>
+                              <ng-template #logoFallback>
+                                <div
+                                  class="bg-secondary bg-opacity-25 text-secondary d-flex align-items-center justify-content-center rounded-circle border"
+                                  style="width: 48px; height: 48px"
+                                >
+                                  <span class="fw-semibold">
+                                    {{ (mutuelle.sigle || mutuelle.denomination || 'M').slice(0, 2) }}
+                                  </span>
+                                </div>
+                              </ng-template>
+                            </div>
+                            <div>
+                              <div class="fw-semibold">{{ mutuelle.denomination || mutuelle.sigle }}</div>
+                              <div class="text-muted small" *ngIf="mutuelle.sigle">
+                                {{ mutuelle.sigle }}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div>{{ mutuelle.telephone || '--' }}</div>
+                          <div class="text-muted small">{{ mutuelle.email || '--' }}</div>
+                        </td>
+                        <td>
+                          <div>{{ mutuelle.commune?.name || 'Non definie' }}</div>
+                          <div class="text-muted small" *ngIf="mutuelle.commune?.department?.name">
+                            {{ mutuelle.commune?.department?.name }}
+                            <ng-container *ngIf="mutuelle.commune?.department?.region?.name">
+                              ({{ mutuelle.commune?.department?.region?.name }})
+                            </ng-container>
+                          </div>
+                        </td>
+                        <td>{{ mutuelle.numero_agrement || '--' }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="mutuelle.desactive ? 'text-bg-secondary' : 'text-bg-success'">
+                            {{ mutuelle.desactive ? 'Desactivee' : 'Active' }}
+                          </span>
+                        </td>
+                        <td>{{ mutuelle.updated_at ? (mutuelle.updated_at | date: 'short') : '--' }}</td>
+                        <td class="text-end">
+                          <div class="d-flex justify-content-end flex-wrap gap-2">
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-primary"
+                              (click)="openEditForm(mutuelle)"
+                            >
+                              Modifier
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm"
+                              [ngClass]="mutuelle.desactive ? 'btn-outline-success' : 'btn-outline-warning'"
+                              (click)="toggleMutuelleStatus(mutuelle)"
+                              [disabled]="mutationInProgress() === mutuelle.id"
+                            >
+                              {{ mutuelle.desactive ? 'Reactiver' : 'Desactiver' }}
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              (click)="deleteMutuelle(mutuelle)"
+                              [disabled]="mutationInProgress() === mutuelle.id"
+                            >
+                              Supprimer
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
-        <footer class="card-actions">
-          <button type="button" (click)="openEditForm(mutuelle)">Modifier</button>
-          <button
-            type="button"
-            class="secondary"
-            (click)="toggleMutuelleStatus(mutuelle)"
-            [disabled]="mutationInProgress() === mutuelle.id"
-          >
-            {{ mutuelle.desactive ? 'Reactiver' : 'Desactiver' }}
-          </button>
-          <button
-            type="button"
-            class="danger"
-            (click)="deleteMutuelle(mutuelle)"
-            [disabled]="mutationInProgress() === mutuelle.id"
-          >
-            Supprimer
-          </button>
-        </footer>
-      </article>
-    </div>
-
-    <p *ngIf="!listLoading() && !listError() && !filteredMutuelles().length" class="info">
-      Aucune mutuelle ne correspond aux criteres.
-    </p>
-  </section>
-
-  <section class="form-drawer" *ngIf="formVisible()">
-    <div class="drawer-header">
-      <h2>{{ formTitle() }}</h2>
-      <button type="button" class="link-button" (click)="closeForm()">Fermer</button>
-    </div>
-
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="form-grid">
-        <div class="field">
-          <label for="commune">Commune</label>
-          <select id="commune" formControlName="commune_id">
-            <option [ngValue]="null" disabled>-- Selectionner --</option>
-            <option *ngFor="let commune of communes()" [ngValue]="commune.id">
-              {{ commune.name }}
-              <ng-container *ngIf="commune.department?.name">
-                - {{ commune.department?.name }}
+                <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 mt-3">
+                  <div class="text-muted small">
+                    {{ filteredMutuelles().length }} mutuelles affichees
+                  </div>
+                  <div class="text-muted small">
+                    Total catalogue: {{ mutuelles().length }}
+                  </div>
+                </div>
               </ng-container>
-              <ng-container *ngIf="commune.department?.region?.name">
-                ({{ commune.department?.region?.name }})
-              </ng-container>
-            </option>
-          </select>
-          <small *ngIf="form.controls.commune_id.invalid && (form.controls.commune_id.dirty || form.controls.commune_id.touched)">
-            La commune est obligatoire.
-          </small>
-          <small *ngIf="apiErrors()['commune_id']">{{ apiErrors()['commune_id'].join(' ') }}</small>
-        </div>
 
-        <div class="field">
-          <label for="denomination">Denomination</label>
-          <input id="denomination" type="text" formControlName="denomination" />
-          <small *ngIf="form.controls.denomination.invalid && (form.controls.denomination.dirty || form.controls.denomination.touched)">
-            La denomination est obligatoire.
-          </small>
-          <small *ngIf="apiErrors()['denomination']">
-            {{ apiErrors()['denomination'].join(' ') }}
-          </small>
-        </div>
-
-        <div class="field">
-          <label for="sigle">Sigle</label>
-          <input id="sigle" type="text" formControlName="sigle" />
-          <small *ngIf="form.controls.sigle.invalid && (form.controls.sigle.dirty || form.controls.sigle.touched)">
-            Le sigle est obligatoire.
-          </small>
-          <small *ngIf="apiErrors()['sigle']">{{ apiErrors()['sigle'].join(' ') }}</small>
-        </div>
-
-        <div class="field">
-          <label for="adresse">Adresse</label>
-          <input id="adresse" type="text" formControlName="adresse" />
-          <small *ngIf="apiErrors()['adresse']">{{ apiErrors()['adresse'].join(' ') }}</small>
-        </div>
-
-        <div class="field">
-          <label for="telephone">Telephone</label>
-          <input id="telephone" type="text" formControlName="telephone" />
-          <small *ngIf="apiErrors()['telephone']">{{ apiErrors()['telephone'].join(' ') }}</small>
-        </div>
-
-        <div class="field">
-          <label for="mutuelle-email">Email</label>
-          <input id="mutuelle-email" type="email" formControlName="email" />
-          <small *ngIf="form.controls.email.invalid && (form.controls.email.dirty || form.controls.email.touched)">
-            Adresse email invalide.
-          </small>
-          <small *ngIf="apiErrors()['email']">{{ apiErrors()['email'].join(' ') }}</small>
-        </div>
-
-        <div class="field">
-          <label for="numero-agrement">Numero d'agrement</label>
-          <input id="numero-agrement" type="text" formControlName="numero_agrement" />
-          <small *ngIf="apiErrors()['numero_agrement']">
-            {{ apiErrors()['numero_agrement'].join(' ') }}
-          </small>
-        </div>
-
-        <div class="field toggle-field">
-          <label for="mutuelle-desactive">Mutuelle desactivee</label>
-          <div class="switch">
-            <input id="mutuelle-desactive" type="checkbox" formControlName="desactive" />
-            <span class="slider" aria-hidden="true"></span>
-          </div>
-          <small *ngIf="apiErrors()['desactive']">{{ apiErrors()['desactive'].join(' ') }}</small>
-        </div>
-      </div>
-
-      <div class="field file-field">
-        <label for="logo">Logo (fichier)</label>
-        <input
-          id="logo"
-          type="file"
-          accept="image/*"
-          (change)="onLogoSelected($event)"
-        />
-      </div>
-
-      <div class="field">
-        <label for="logo-path">Chemin logo (URL ou chemin relatif)</label>
-        <input
-          id="logo-path"
-          type="text"
-          formControlName="logo_path"
-          placeholder="/storage/logos/mon-logo.png"
-        />
-        <small *ngIf="apiErrors()['logo_path']">{{ apiErrors()['logo_path'].join(' ') }}</small>
-      </div>
-
-      <div class="logo-preview" *ngIf="logoPreview() || form.controls.logo_path.value">
-        <p>Apercu</p>
-        <img *ngIf="logoPreview()" [src]="logoPreview()!" alt="Apercu du logo" />
-        <ng-container *ngIf="!logoPreview()">
-          <ng-container *ngIf="form.controls.logo_path.value as logoPath">
-            <ng-container *ngIf="resolveLogoUrl(logoPath) as logoUrl; else rawLogo">
-              <img [src]="logoUrl" alt="Apercu du logo" />
+              <ng-template #noMutuelle>
+                <div class="alert alert-info mb-0">Aucune mutuelle ne correspond aux criteres.</div>
+              </ng-template>
             </ng-container>
-            <ng-template #rawLogo>
-              <span>{{ logoPath }}</span>
-            </ng-template>
           </ng-container>
-        </ng-container>
+        </div>
       </div>
+    </section>
+  </div>
+</div>
 
-      <div class="form-actions">
-        <button type="submit" [disabled]="formSubmitting()">
-          {{ isEditMode() ? 'Enregistrer' : 'Creer' }}
-        </button>
-        <button type="button" class="secondary" (click)="closeForm()" [disabled]="formSubmitting()">
-          Annuler
-        </button>
+<ng-container *ngIf="formVisible()">
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mutuelleModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="mutuelleModal">{{ formTitle() }}</h2>
+          <button type="button" class="btn-close" aria-label="Fermer" (click)="closeForm()"></button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="form-commune" class="form-label">Commune<span class="text-danger">*</span></label>
+                <select id="form-commune" class="form-select" formControlName="commune_id">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let commune of communes()" [ngValue]="commune.id">
+                    {{ commune.name }}
+                    <ng-container *ngIf="commune.department?.name">
+                      - {{ commune.department?.name }}
+                    </ng-container>
+                    <ng-container *ngIf="commune.department?.region?.name">
+                      ({{ commune.department?.region?.name }})
+                    </ng-container>
+                  </option>
+                </select>
+                <div
+                  class="form-text text-danger"
+                  *ngIf="form.controls.commune_id.invalid && (form.controls.commune_id.dirty || form.controls.commune_id.touched)"
+                >
+                  La commune est obligatoire.
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['commune_id']">
+                  {{ apiErrors()['commune_id'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="form-denomination" class="form-label">Denomination<span class="text-danger">*</span></label>
+                <input id="form-denomination" type="text" class="form-control" formControlName="denomination" />
+                <div
+                  class="form-text text-danger"
+                  *ngIf="form.controls.denomination.invalid && (form.controls.denomination.dirty || form.controls.denomination.touched)"
+                >
+                  La denomination est obligatoire.
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['denomination']">
+                  {{ apiErrors()['denomination'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="form-sigle" class="form-label">Sigle<span class="text-danger">*</span></label>
+                <input id="form-sigle" type="text" class="form-control" formControlName="sigle" />
+                <div
+                  class="form-text text-danger"
+                  *ngIf="form.controls.sigle.invalid && (form.controls.sigle.dirty || form.controls.sigle.touched)"
+                >
+                  Le sigle est obligatoire.
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['sigle']">
+                  {{ apiErrors()['sigle'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="form-adresse" class="form-label">Adresse</label>
+                <input id="form-adresse" type="text" class="form-control" formControlName="adresse" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['adresse']">
+                  {{ apiErrors()['adresse'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="form-telephone" class="form-label">Telephone</label>
+                <input id="form-telephone" type="text" class="form-control" formControlName="telephone" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['telephone']">
+                  {{ apiErrors()['telephone'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="form-email" class="form-label">Email</label>
+                <input id="form-email" type="email" class="form-control" formControlName="email" />
+                <div
+                  class="form-text text-danger"
+                  *ngIf="form.controls.email.invalid && (form.controls.email.dirty || form.controls.email.touched)"
+                >
+                  Adresse email invalide.
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['email']">
+                  {{ apiErrors()['email'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="form-numero-agrement" class="form-label">Numero d'agrement</label>
+                <input id="form-numero-agrement" type="text" class="form-control" formControlName="numero_agrement" />
+                <div class="form-text text-danger" *ngIf="apiErrors()['numero_agrement']">
+                  {{ apiErrors()['numero_agrement'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6 d-flex align-items-center">
+                <div class="form-check">
+                  <input id="form-desactive" type="checkbox" class="form-check-input" formControlName="desactive" />
+                  <label class="form-check-label" for="form-desactive">Mutuelle desactivee</label>
+                </div>
+                <div class="form-text text-danger ms-3" *ngIf="apiErrors()['desactive']">
+                  {{ apiErrors()['desactive'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label for="form-logo-file" class="form-label">Logo (fichier)</label>
+                <input
+                  id="form-logo-file"
+                  type="file"
+                  class="form-control"
+                  accept="image/*"
+                  (change)="onLogoSelected($event)"
+                />
+              </div>
+
+              <div class="col-12">
+                <label for="form-logo-path" class="form-label">Chemin logo (URL ou chemin relatif)</label>
+                <input
+                  id="form-logo-path"
+                  type="text"
+                  class="form-control"
+                  formControlName="logo_path"
+                  placeholder="/storage/logos/mon-logo.png"
+                />
+                <div class="form-text text-danger" *ngIf="apiErrors()['logo_path']">
+                  {{ apiErrors()['logo_path'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12" *ngIf="logoPreview() || form.controls.logo_path.value">
+                <div class="card border-0 bg-light">
+                  <div class="card-body">
+                    <p class="text-muted small mb-2">Apercu du logo</p>
+                    <img
+                      *ngIf="logoPreview(); else storedLogo"
+                      [src]="logoPreview()!"
+                      alt="Apercu du logo"
+                      class="img-thumbnail"
+                      style="max-height: 160px"
+                    />
+                    <ng-template #storedLogo>
+                      <ng-container *ngIf="form.controls.logo_path.value as logoPath">
+                        <ng-container *ngIf="resolveLogoUrl(logoPath) as normalizedLogo; else rawPath">
+                          <img
+                            [src]="normalizedLogo"
+                            alt="Apercu du logo"
+                            class="img-thumbnail"
+                            style="max-height: 160px"
+                          />
+                        </ng-container>
+                        <ng-template #rawPath>
+                          <span class="text-muted small">{{ logoPath }}</span>
+                        </ng-template>
+                      </ng-container>
+                    </ng-template>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeForm()" [disabled]="formSubmitting()">
+              Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="formSubmitting()">
+              {{ formSubmitting() ? 'Enregistrement...' : (isEditMode() ? 'Enregistrer' : 'Creer') }}
+            </button>
+          </div>
+        </form>
       </div>
-    </form>
-  </section>
     </div>
-  </section>
-</main>
+  </div>
+</ng-container>

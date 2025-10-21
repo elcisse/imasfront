@@ -1,207 +1,309 @@
-<main class="admin-layout">
-  <aside class="admin-sidebar">
-    <div class="sidebar-header">
-      <h2>Pilotage</h2>
-      <p>Navigation rapide dans l'espace d'administration.</p>
-    </div>
-    <nav class="sidebar-nav">
-      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
-      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
-      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
-      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
-      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
-      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
-      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
-      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
-      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
-      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
-    </nav>
-  </aside>
+<div class="container-fluid py-4">
+  <div class="row g-4">
+    <aside class="col-12 col-lg-3 col-xl-2">
+      <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark h-100 rounded-3">
+        <h2 class="fs-5 mb-3 text-white">Navigation</h2>
+        <nav class="nav nav-pills flex-column gap-1">
+          <a
+            routerLink="/entreprises"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des entreprises
+          </a>
+          <a
+            routerLink="/prestataires"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des prestataires
+          </a>
+          <a
+            routerLink="/medicaments"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des medicaments
+          </a>
+          <a
+            routerLink="/adherents"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des adherents
+          </a>
+          <a
+            routerLink="/ayants-droit"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des ayants droit
+          </a>
+          <a
+            routerLink="/communes"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des communes
+          </a>
+          <a
+            routerLink="/mutuelles"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des mutuelles
+          </a>
+          <a
+            routerLink="/users"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Gestion des utilisateurs
+          </a>
+          <a
+            routerLink="/reports"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Rapports et statistiques
+          </a>
+          <a
+            routerLink="/settings"
+            routerLinkActive="active text-white"
+            class="nav-link text-white-50"
+          >
+            Parametres systeme
+          </a>
+        </nav>
+      </div>
+    </aside>
 
-  <section class="admin-content">
-    <div class="communes-page">
-      <header class="page-header">
+    <section class="col-12 col-lg-9 col-xl-10">
+      <div
+        class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4"
+      >
         <div>
-          <h1>Communes</h1>
-          <p>Gerer les communes, leurs departements et regions rattachees.</p>
+          <h1 class="h3 mb-1">Communes</h1>
+          <p class="text-muted mb-0">Gerer les communes, leurs departements et regions rattachees.</p>
         </div>
-        <button type="button" (click)="openCreateForm()" [disabled]="departmentsLoading()">
+        <button class="btn btn-primary" type="button" (click)="openCreateForm()" [disabled]="departmentsLoading()">
           Nouvelle commune
         </button>
-      </header>
-
-      <div class="filter-bar">
-        <div class="search-field">
-          <label for="communes-search">Recherche</label>
-          <input
-            id="communes-search"
-            type="search"
-            [formControl]="searchControl"
-            placeholder="Commune, departement ou region"
-          />
-        </div>
-        <button
-          type="button"
-          class="link-button"
-          *ngIf="searchTerm()"
-          (click)="clearSearch()"
-        >
-          Effacer
-        </button>
       </div>
 
-      <div
-        class="feedback"
-        *ngIf="feedback()"
-        [class.feedback--error]="feedback()?.kind === 'error'"
-      >
-        {{ feedback()?.text }}
-      </div>
-
-      <section class="table-wrapper" aria-live="polite">
-        <p *ngIf="listLoading()" class="info">Chargement des communes...</p>
-        <p *ngIf="listError()" class="error">{{ listError() }}</p>
-
-        <table
-          *ngIf="!listLoading() && !listError() && filteredCommunes().length"
-          class="communes-table"
-        >
-          <thead>
-            <tr>
-              <th scope="col">Commune</th>
-              <th scope="col">Departement</th>
-              <th scope="col">Region</th>
-              <th scope="col">Derniere mise a jour</th>
-              <th scope="col" class="actions-column">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let commune of paginatedCommunes(); trackBy: trackByCommuneId">
-              <td>
-                <span class="commune-name">{{ commune.name }}</span>
-                <span class="commune-meta">ID #{{ commune.id }}</span>
-              </td>
-              <td>{{ commune.department?.name || 'Non defini' }}</td>
-              <td>{{ commune.department?.region?.name || 'Non defini' }}</td>
-              <td>
-                {{ commune.updated_at ? (commune.updated_at | date: 'short') : '--' }}
-              </td>
-              <td class="actions-column">
-                <button type="button" (click)="openEditForm(commune)">Modifier</button>
-                <button
-                  type="button"
-                  class="danger"
-                  (click)="deleteCommune(commune)"
-                  [disabled]="deleteInProgress() === commune.id"
-                >
-                  Supprimer
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div
-          class="pagination-bar"
-          *ngIf="!listLoading() && !listError() && filteredCommunes().length"
-        >
-          <div class="page-size">
-            <label for="communes-page-size">Elements par page</label>
-            <select
-              id="communes-page-size"
-              [value]="pageSize()"
-              (change)="onPageSizeChange($any($event.target).value)"
-            >
-              <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
-            </select>
-          </div>
-          <div class="pagination-controls">
-            <button
-              type="button"
-              class="secondary"
-              (click)="goToPreviousPage()"
-              [disabled]="currentPage() === 1"
-            >
-              Precedent
-            </button>
-            <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
-            <button
-              type="button"
-              class="secondary"
-              (click)="goToNextPage()"
-              [disabled]="currentPage() >= totalPages()"
-            >
-              Suivant
-            </button>
-          </div>
-          <div class="pagination-summary">
-            {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} communes
-          </div>
-        </div>
-
-        <p *ngIf="!listLoading() && !listError() && !filteredCommunes().length" class="info">
-          Aucune commune ne correspond aux criteres.
-        </p>
-      </section>
-
-      <section class="form-modal" *ngIf="formVisible()">
-        <div class="form-modal__backdrop" (click)="closeForm()" aria-hidden="true"></div>
-        <div class="form-modal__panel" role="dialog" aria-modal="true">
-          <header class="form-modal__header">
-            <h2>{{ formTitle() }}</h2>
-            <button type="button" class="link-button" (click)="closeForm()">Fermer</button>
-          </header>
-
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="field">
-              <label for="commune-name">Nom de la commune</label>
-              <input id="commune-name" type="text" formControlName="name" maxlength="255" />
-              <small
-                *ngIf="
-                  form.controls.name.invalid &&
-                  (form.controls.name.dirty || form.controls.name.touched)
-                "
-              >
-                Nom obligatoire (255 caracteres max).
-              </small>
-              <small *ngIf="apiErrors()['name']">{{ apiErrors()['name'].join(' ') }}</small>
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-sm-8 col-lg-6">
+              <label for="communes-search" class="form-label">Recherche</label>
+              <input
+                id="communes-search"
+                type="search"
+                class="form-control"
+                [formControl]="searchControl"
+                placeholder="Commune, departement ou region"
+              />
             </div>
-
-            <div class="field">
-              <label for="commune-department">Departement</label>
-              <select id="commune-department" formControlName="department_id">
-                <option [ngValue]="null" disabled>-- Selectionner --</option>
-                <option *ngFor="let department of departments()" [ngValue]="department.id">
-                  {{ department.name }}
-                  <ng-container *ngIf="department.region?.name">
-                    ({{ department.region?.name }})
-                  </ng-container>
-                </option>
-              </select>
-              <small *ngIf="departmentsLoading()">Chargement des departements...</small>
-              <small
-                *ngIf="
-                  !departmentsLoading() &&
-                  form.controls.department_id.invalid &&
-                  (form.controls.department_id.dirty || form.controls.department_id.touched)
-                "
+            <div class="col-12 col-sm-4 col-lg-2 d-flex align-items-end">
+              <button
+                class="btn btn-outline-secondary w-100"
+                type="button"
+                (click)="clearSearch()"
+                [disabled]="!searchTerm()"
               >
-                Departement obligatoire.
-              </small>
-              <small *ngIf="apiErrors()['department_id']">
-                {{ apiErrors()['department_id'].join(' ') }}
-              </small>
-            </div>
-
-            <footer class="form-actions">
-              <button type="button" class="secondary" (click)="closeForm()">Annuler</button>
-              <button type="submit" [disabled]="formSubmitting()">
-                {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
+                Effacer
               </button>
-            </footer>
-          </form>
+            </div>
+          </div>
         </div>
-      </section>
+      </div>
+
+      <ng-container *ngIf="feedback()">
+        <div class="alert" [ngClass]="feedback()?.kind === 'error' ? 'alert-danger' : 'alert-success'">
+          {{ feedback()?.text }}
+        </div>
+      </ng-container>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div *ngIf="listLoading()" class="text-center py-4 text-muted">
+            Chargement des communes...
+          </div>
+
+          <ng-container *ngIf="!listLoading()">
+            <div *ngIf="listError()" class="alert alert-danger mb-0">
+              {{ listError() }}
+            </div>
+
+            <ng-container *ngIf="!listError()">
+              <ng-container *ngIf="filteredCommunes().length; else noCommune">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th scope="col">Commune</th>
+                        <th scope="col">Departement</th>
+                        <th scope="col">Region</th>
+                        <th scope="col">Derniere mise a jour</th>
+                        <th scope="col" class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let commune of paginatedCommunes(); trackBy: trackByCommuneId">
+                        <td>
+                          <div class="fw-semibold">{{ commune.name }}</div>
+                          <div class="text-muted small">ID #{{ commune.id }}</div>
+                        </td>
+                        <td>{{ commune.department?.name || 'Non defini' }}</td>
+                        <td>{{ commune.department?.region?.name || 'Non defini' }}</td>
+                        <td>{{ commune.updated_at ? (commune.updated_at | date: 'short') : '--' }}</td>
+                        <td class="text-end">
+                          <div class="d-flex justify-content-end gap-2">
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-primary"
+                              (click)="openEditForm(commune)"
+                            >
+                              Modifier
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              (click)="deleteCommune(commune)"
+                              [disabled]="deleteInProgress() === commune.id"
+                            >
+                              Supprimer
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div
+                  class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 mt-3"
+                >
+                  <div class="d-flex align-items-center gap-2">
+                    <label for="communes-page-size" class="form-label mb-0 small text-muted">Elements par page</label>
+                    <select
+                      id="communes-page-size"
+                      class="form-select form-select-sm"
+                      style="width: auto"
+                      [value]="pageSize()"
+                      (change)="onPageSizeChange($any($event.target).value)"
+                    >
+                      <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
+                    </select>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="goToPreviousPage()"
+                      [disabled]="currentPage() === 1"
+                    >
+                      Precedent
+                    </button>
+                    <span class="text-muted small">Page {{ currentPage() }} / {{ totalPages() }}</span>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="goToNextPage()"
+                      [disabled]="currentPage() >= totalPages()"
+                    >
+                      Suivant
+                    </button>
+                  </div>
+                  <div class="text-muted small">
+                    {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} communes
+                  </div>
+                </div>
+              </ng-container>
+
+              <ng-template #noCommune>
+                <div class="alert alert-info mb-0">Aucune commune ne correspond aux criteres.</div>
+              </ng-template>
+            </ng-container>
+          </ng-container>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<ng-container *ngIf="formVisible()">
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="communeModal">
+    <div class="modal-dialog modal-md modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="communeModal">{{ formTitle() }}</h2>
+          <button type="button" class="btn-close" aria-label="Fermer" (click)="closeForm()"></button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="commune-name" class="form-label">Nom de la commune<span class="text-danger">*</span></label>
+                <input
+                  id="commune-name"
+                  type="text"
+                  class="form-control"
+                  formControlName="name"
+                  maxlength="255"
+                />
+                <div
+                  class="form-text text-danger"
+                  *ngIf="form.controls.name.invalid && (form.controls.name.dirty || form.controls.name.touched)"
+                >
+                  Nom obligatoire (255 caracteres max).
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['name']">
+                  {{ apiErrors()['name'].join(' ') }}
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label for="commune-department" class="form-label">Departement<span class="text-danger">*</span></label>
+                <select id="commune-department" class="form-select" formControlName="department_id">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let department of departments()" [ngValue]="department.id">
+                    {{ department.name }}
+                    <ng-container *ngIf="department.region?.name">
+                      ({{ department.region?.name }})
+                    </ng-container>
+                  </option>
+                </select>
+                <div class="form-text text-muted" *ngIf="departmentsLoading()">Chargement des departements...</div>
+                <div
+                  class="form-text text-danger"
+                  *ngIf="
+                    !departmentsLoading() &&
+                    form.controls.department_id.invalid &&
+                    (form.controls.department_id.dirty || form.controls.department_id.touched)
+                  "
+                >
+                  Departement obligatoire.
+                </div>
+                <div class="form-text text-danger" *ngIf="apiErrors()['department_id']">
+                  {{ apiErrors()['department_id'].join(' ') }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeForm()" [disabled]="formSubmitting()">
+              Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="formSubmitting()">
+              {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
-  </section>
-</main>
+  </div>
+</ng-container>
