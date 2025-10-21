@@ -1,0 +1,241 @@
+<main class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2>Pilotage</h2>
+      <p>Navigation rapide dans l'espace d'administration.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
+      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
+      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
+      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
+      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
+      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
+      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
+      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
+      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
+      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
+    </nav>
+  </aside>
+
+  <section class="admin-content">
+    <div class="users-page">
+  <header class="page-header">
+    <div>
+      <h1>Gestion des utilisateurs</h1>
+      <p>Créer, modifier et administrer les comptes applicatifs.</p>
+    </div>
+    <button type="button" (click)="openCreateForm()">Nouvel utilisateur</button>
+  </header>
+
+  <div class="filter-bar">
+    <div class="search-field">
+      <label for="user-search">Recherche</label>
+      <input
+        id="user-search"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Nom, email, rôle..."
+      />
+    </div>
+
+    <div class="filter-field">
+      <label for="status-filter">Statut</label>
+      <select
+        id="status-filter"
+        [value]="statusFilter()"
+        (change)="onStatusFilterChange($any($event.target).value)"
+      >
+        <option value="all">Tous</option>
+        <option value="active">Actifs</option>
+        <option value="inactive">Désactivés</option>
+      </select>
+    </div>
+
+    <button type="button" class="link-button" (click)="onClearFilters()">Réinitialiser</button>
+  </div>
+
+  <div class="feedback" *ngIf="feedback()" [class.feedback--error]="feedback()?.kind === 'error'">
+    {{ feedback()?.text }}
+  </div>
+
+  <section class="users-list" aria-live="polite">
+    <p *ngIf="listLoading()" class="info">Chargement des utilisateurs...</p>
+    <p *ngIf="listError()" class="error">{{ listError() }}</p>
+
+    <div
+      class="users-grid"
+      *ngIf="!listLoading() && !listError() && filteredUsers().length"
+    >
+      <article
+        class="user-card"
+        *ngFor="let user of filteredUsers(); trackBy: trackByUserId"
+        [class.user-card--inactive]="user.desactive"
+      >
+        <header>
+          <div>
+            <h2>{{ user.display_name || user.first_name + ' ' + user.last_name }}</h2>
+            <p class="email">{{ user.email }}</p>
+            <p class="department">
+              {{ user.department?.name || 'Département non défini' }}
+              <span *ngIf="user.department?.region?.name">
+                — {{ user.department?.region?.name }}
+              </span>
+            </p>
+          </div>
+          <span class="status" [class.status--inactive]="user.desactive">
+            {{ user.desactive ? 'Désactivé' : 'Actif' }}
+          </span>
+        </header>
+
+        <div class="roles">
+          <span class="role-chip" *ngFor="let role of user.roles">
+            {{ role.name }} ({{ role.slug }})
+          </span>
+        </div>
+
+        <footer class="card-actions">
+          <button type="button" (click)="openEditForm(user)">Modifier</button>
+          <button
+            type="button"
+            class="secondary"
+            (click)="toggleUserStatus(user)"
+            [disabled]="deleteInProgress() === user.id"
+          >
+            {{ user.desactive ? 'Réactiver' : 'Désactiver' }}
+          </button>
+          <button
+            type="button"
+            class="danger"
+            (click)="deleteUser(user)"
+            [disabled]="deleteInProgress() === user.id"
+          >
+            Supprimer
+          </button>
+        </footer>
+      </article>
+    </div>
+
+    <p
+      *ngIf="!listLoading() && !listError() && !filteredUsers().length"
+      class="info"
+    >
+      Aucun utilisateur ne correspond aux critères.
+    </p>
+  </section>
+
+  <section class="form-drawer" *ngIf="formVisible()">
+    <div class="drawer-header">
+      <h2>{{ formTitle() }}</h2>
+      <button type="button" class="link-button" (click)="closeForm()">Fermer</button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="firstName">Prénom</label>
+          <input id="firstName" type="text" formControlName="first_name" />
+          <small *ngIf="form.controls.first_name.invalid && (form.controls.first_name.dirty || form.controls.first_name.touched)">
+            Le prénom est obligatoire.
+          </small>
+          <small *ngIf="apiErrors()['first_name']">{{ apiErrors()['first_name'].join(' ') }}</small>
+        </div>
+
+        <div class="field">
+          <label for="lastName">Nom</label>
+          <input id="lastName" type="text" formControlName="last_name" />
+          <small *ngIf="form.controls.last_name.invalid && (form.controls.last_name.dirty || form.controls.last_name.touched)">
+            Le nom est obligatoire.
+          </small>
+          <small *ngIf="apiErrors()['last_name']">{{ apiErrors()['last_name'].join(' ') }}</small>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" />
+          <small *ngIf="form.controls.email.invalid && (form.controls.email.dirty || form.controls.email.touched)">
+            Adresse email invalide.
+          </small>
+          <small *ngIf="apiErrors()['email']">{{ apiErrors()['email'].join(' ') }}</small>
+        </div>
+
+        <div class="field">
+          <label for="department">Département</label>
+          <select id="department" formControlName="department_id">
+            <option [ngValue]="null" disabled>— Sélectionner —</option>
+            <option
+              *ngFor="let department of departments()"
+              [ngValue]="department.id"
+            >
+              {{ department.name }}
+              <ng-container *ngIf="department.region?.name">
+                — {{ department.region?.name }}
+              </ng-container>
+            </option>
+          </select>
+          <small *ngIf="departmentsLoading()">Chargement des départements...</small>
+          <small *ngIf="form.controls.department_id.invalid && (form.controls.department_id.dirty || form.controls.department_id.touched)">
+            Veuillez sélectionner un département.
+          </small>
+          <small *ngIf="apiErrors()['department_id']">
+            {{ apiErrors()['department_id'].join(' ') }}
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="password">
+            Mot de passe
+            <span *ngIf="isEditMode()"> (laisser vide pour conserver l'existant)</span>
+          </label>
+          <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+          <small *ngIf="form.controls.password.invalid && !isEditMode()">
+            Mot de passe requis (min. 8 caractères).
+          </small>
+          <small *ngIf="apiErrors()['password']">{{ apiErrors()['password'].join(' ') }}</small>
+        </div>
+
+        <div class="field toggle-field">
+          <label for="desactive">Compte désactivé</label>
+          <div class="switch">
+            <input id="desactive" type="checkbox" formControlName="desactive" />
+            <span class="slider" aria-hidden="true"></span>
+          </div>
+          <small *ngIf="apiErrors()['desactive']">{{ apiErrors()['desactive'].join(' ') }}</small>
+        </div>
+      </div>
+
+      <fieldset class="roles-fieldset">
+        <legend>Rôles</legend>
+        <div class="roles-grid">
+          <label *ngFor="let role of rolesOptions">
+            <input
+              type="checkbox"
+              [checked]="isRoleSelected(role.slug)"
+              (change)="toggleRole(role.slug)"
+            />
+            <span>
+              {{ role.label }}
+              <small>{{ role.slug }}</small>
+            </span>
+          </label>
+        </div>
+        <small *ngIf="form.controls.roles.invalid && (form.controls.roles.dirty || form.controls.roles.touched)">
+          Sélectionner au moins un rôle.
+        </small>
+        <small *ngIf="apiErrors()['roles']">{{ apiErrors()['roles'].join(' ') }}</small>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="formSubmitting()">
+          {{ isEditMode() ? 'Enregistrer' : 'Créer' }}
+        </button>
+        <button type="button" class="secondary" (click)="closeForm()" [disabled]="formSubmitting()">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </section>
+    </div>
+  </section>
+</main>
+

@@ -1,0 +1,447 @@
+<main class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2>Pilotage</h2>
+      <p>Navigation rapide dans l'espace d'administration.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
+      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
+      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
+      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
+      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
+      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
+      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
+      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
+      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
+      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
+    </nav>
+  </aside>
+
+  <section class="admin-content">
+    <div class="adherents-page">
+      <header class="page-header">
+        <div>
+          <h1>Adherents</h1>
+          <p>Administrer les adherents et leurs informations d'adhesion.</p>
+        </div>
+        <button type="button" (click)="openCreateForm()" [disabled]="referentialsLoading()">
+          Nouvel adherent
+        </button>
+      </header>
+
+      <div class="filters-bar">
+        <div class="search-field">
+          <label for="adherent-search">Recherche</label>
+          <input
+            id="adherent-search"
+            type="search"
+            [formControl]="searchControl"
+            placeholder="Matricule, nom, mutuelle..."
+          />
+        </div>
+
+        <div class="filter-field">
+          <label for="adherent-mutuelle">Mutuelle</label>
+          <select
+            id="adherent-mutuelle"
+            [value]="mutuelleFilter() === 'all' ? 'all' : mutuelleFilter()"
+            (change)="onMutuelleFilterChange($any($event.target).value)"
+          >
+            <option value="all">Toutes</option>
+            <option *ngFor="let mutuelle of mutuelles()" [value]="mutuelle.id">
+              {{ mutuelle.denomination }}
+            </option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="adherent-entreprise">Entreprise</label>
+          <select
+            id="adherent-entreprise"
+            [value]="entrepriseFilter() === 'all' ? 'all' : entrepriseFilter()"
+            (change)="onEntrepriseFilterChange($any($event.target).value)"
+          >
+            <option value="all">Toutes</option>
+            <option *ngFor="let entreprise of entreprises()" [value]="entreprise.id">
+              {{ entreprise.raison_sociale }}
+            </option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="adherent-statut">Statut</label>
+          <select
+            id="adherent-statut"
+            [value]="statutFilter()"
+            (change)="onStatutFilterChange($any($event.target).value)"
+          >
+            <option value="all">Tous</option>
+            <option value="actif">Actifs</option>
+            <option value="suspendu">Suspendus</option>
+            <option value="radie">Radies</option>
+          </select>
+        </div>
+
+        <button type="button" class="link-button reset-btn" (click)="onClearFilters()">
+          Reinitialiser
+        </button>
+      </div>
+
+      <div class="feedback" *ngIf="feedback()" [class.feedback--error]="feedback()?.kind === 'error'">
+        {{ feedback()?.text }}
+      </div>
+
+      <section class="table-wrapper" aria-live="polite">
+        <p *ngIf="listLoading()" class="info">Chargement des adherents...</p>
+        <p *ngIf="listError()" class="error">{{ listError() }}</p>
+
+        <table
+          *ngIf="!listLoading() && !listError() && filteredAdherents().length"
+          class="adherents-table"
+        >
+          <thead>
+            <tr>
+              <th scope="col">Matricule</th>
+              <th scope="col">Nom complet</th>
+              <th scope="col">Mutuelle</th>
+              <th scope="col">Entreprise</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Telephone</th>
+              <th scope="col">Email</th>
+              <th scope="col">Commune</th>
+              <th scope="col">Date adhesion</th>
+              <th scope="col">Derniere MAJ</th>
+              <th scope="col" class="actions-column">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let adherent of paginatedAdherents(); trackBy: trackByAdherentId">
+              <td>{{ adherent.matricule }}</td>
+              <td>
+                <span class="nom">{{ adherent.prenom }} {{ adherent.nom }}</span>
+                <span class="infos">
+                  {{ adherent.sexe || '--' }} • {{ adherent.date_naissance || '--' }}
+                </span>
+              </td>
+              <td>{{ adherent.mutuelle?.denomination || '--' }}</td>
+              <td>{{ adherent.entreprise?.raison_sociale || '--' }}</td>
+              <td>
+                <span class="badge" [class.badge--inactive]="adherent.statut !== 'actif'">
+                  {{ adherent.statut || 'actif' }}
+                </span>
+              </td>
+              <td>{{ adherent.telephone || '--' }}</td>
+              <td>{{ adherent.email || '--' }}</td>
+              <td>{{ adherent.commune?.name || '--' }}</td>
+              <td>{{ adherent.date_adhesion || '--' }}</td>
+              <td>{{ adherent.updated_at ? (adherent.updated_at | date: 'short') : '--' }}</td>
+              <td class="actions-column">
+                <button type="button" (click)="openEditForm(adherent)">Modifier</button>
+                <button
+                  type="button"
+                  class="danger"
+                  (click)="deleteAdherent(adherent)"
+                  [disabled]="deleteInProgress() === adherent.id"
+                >
+                  Supprimer
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div
+          class="pagination-bar"
+          *ngIf="!listLoading() && !listError() && filteredAdherents().length"
+        >
+          <div class="page-size">
+            <label for="adherent-page-size">Elements par page</label>
+            <select
+              id="adherent-page-size"
+              [value]="pageSize()"
+              (change)="onPageSizeChange($any($event.target).value)"
+            >
+              <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
+            </select>
+          </div>
+
+          <div class="pagination-controls">
+            <button
+              type="button"
+              class="secondary"
+              (click)="goToPreviousPage()"
+              [disabled]="currentPage() === 1"
+            >
+              Precedent
+            </button>
+            <span>Page {{ currentPage() }} / {{ totalPages() }}</span>
+            <button
+              type="button"
+              class="secondary"
+              (click)="goToNextPage()"
+              [disabled]="currentPage() >= totalPages()"
+            >
+              Suivant
+            </button>
+          </div>
+
+          <div class="pagination-summary">
+            {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} adherents
+          </div>
+        </div>
+
+        <p *ngIf="!listLoading() && !listError() && !filteredAdherents().length" class="info">
+          Aucun adherent ne correspond aux criteres.
+        </p>
+      </section>
+
+      <section class="form-modal" *ngIf="formVisible()">
+        <div class="form-modal__backdrop" (click)="closeForm()" aria-hidden="true"></div>
+        <div class="form-modal__panel" role="dialog" aria-modal="true">
+          <header class="form-modal__header">
+            <h2>{{ selectedAdherent() ? 'Modifier un adherent' : 'Nouvel adherent' }}</h2>
+            <button type="button" class="link-button" (click)="closeForm()">Fermer</button>
+          </header>
+
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="form-matricule">Matricule</label>
+                <input id="form-matricule" type="text" formControlName="matricule" maxlength="255" />
+                <small
+                  *ngIf="
+                    form.controls.matricule.invalid &&
+                    (form.controls.matricule.dirty || form.controls.matricule.touched)
+                  "
+                >
+                  Matricule obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['matricule']">
+                  {{ apiErrors()['matricule'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-prenom">Prenom</label>
+                <input id="form-prenom" type="text" formControlName="prenom" maxlength="255" />
+                <small
+                  *ngIf="
+                    form.controls.prenom.invalid &&
+                    (form.controls.prenom.dirty || form.controls.prenom.touched)
+                  "
+                >
+                  Prenom obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['prenom']">{{ apiErrors()['prenom'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-nom">Nom</label>
+                <input id="form-nom" type="text" formControlName="nom" maxlength="255" />
+                <small
+                  *ngIf="
+                    form.controls.nom.invalid &&
+                    (form.controls.nom.dirty || form.controls.nom.touched)
+                  "
+                >
+                  Nom obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['nom']">{{ apiErrors()['nom'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-sexe">Sexe</label>
+                <select id="form-sexe" formControlName="sexe">
+                  <option [ngValue]="null">-- Selectionner --</option>
+                  <option *ngFor="let option of sexeOptions" [ngValue]="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+                <small *ngIf="apiErrors()['sexe']">{{ apiErrors()['sexe'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-date-naissance">Date de naissance</label>
+                <input id="form-date-naissance" type="date" formControlName="date_naissance" />
+                <small *ngIf="apiErrors()['date_naissance']">
+                  {{ apiErrors()['date_naissance'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-lieu-naissance">Lieu de naissance</label>
+                <input id="form-lieu-naissance" type="text" formControlName="lieu_naissance" maxlength="255" />
+                <small *ngIf="apiErrors()['lieu_naissance']">
+                  {{ apiErrors()['lieu_naissance'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-cni">Numero CNI</label>
+                <input id="form-cni" type="text" formControlName="numero_cni" maxlength="255" />
+                <small *ngIf="apiErrors()['numero_cni']">{{ apiErrors()['numero_cni'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-etat-civil">Etat civil</label>
+                <input id="form-etat-civil" type="text" formControlName="etat_civil" maxlength="20" />
+                <small *ngIf="apiErrors()['etat_civil']">
+                  {{ apiErrors()['etat_civil'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-situation-matrimoniale">Situation matrimoniale</label>
+                <input
+                  id="form-situation-matrimoniale"
+                  type="text"
+                  formControlName="situation_matrimoniale"
+                  maxlength="30"
+                />
+                <small *ngIf="apiErrors()['situation_matrimoniale']">
+                  {{ apiErrors()['situation_matrimoniale'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-telephone">Telephone</label>
+                <input id="form-telephone" type="text" formControlName="telephone" maxlength="30" />
+                <small *ngIf="apiErrors()['telephone']">{{ apiErrors()['telephone'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-email">Email</label>
+                <input id="form-email" type="email" formControlName="email" maxlength="255" />
+                <small
+                  *ngIf="
+                    form.controls.email.invalid &&
+                    (form.controls.email.dirty || form.controls.email.touched)
+                  "
+                >
+                  Adresse email invalide.
+                </small>
+                <small *ngIf="apiErrors()['email']">{{ apiErrors()['email'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-photo">Photo</label>
+                <input
+                  id="form-photo"
+                  type="text"
+                  formControlName="photo"
+                  maxlength="255"
+                  placeholder="URL de la photo (optionnel)"
+                  (blur)="onPhotoUrlBlur()"
+                />
+                <input
+                  #photoFileInput
+                  type="file"
+                  accept="image/*"
+                  class="file-input"
+                  (change)="onPhotoFileChange($event)"
+                />
+                <div class="photo-preview" *ngIf="photoPreview()">
+                  <img [src]="photoPreview()!" alt="Aperçu photo adherent" />
+                  <button type="button" class="link-button" (click)="clearPhotoSelection()">
+                    Retirer
+                  </button>
+                </div>
+                <small *ngIf="apiErrors()['photo']">{{ apiErrors()['photo'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-mutuelle">Mutuelle</label>
+                <select id="form-mutuelle" formControlName="mutuelle_id">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let mutuelle of mutuelles()" [ngValue]="mutuelle.id">
+                    {{ mutuelle.denomination }}
+                  </option>
+                </select>
+                <small
+                  *ngIf="
+                    form.controls.mutuelle_id.invalid &&
+                    (form.controls.mutuelle_id.dirty || form.controls.mutuelle_id.touched)
+                  "
+                >
+                  Mutuelle obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['mutuelle_id']">
+                  {{ apiErrors()['mutuelle_id'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-entreprise">Entreprise</label>
+                <select id="form-entreprise" formControlName="entreprise_id">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let entreprise of entreprises()" [ngValue]="entreprise.id">
+                    {{ entreprise.raison_sociale }}
+                  </option>
+                </select>
+                <small
+                  *ngIf="
+                    form.controls.entreprise_id.invalid &&
+                    (form.controls.entreprise_id.dirty || form.controls.entreprise_id.touched)
+                  "
+                >
+                  Entreprise obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['entreprise_id']">
+                  {{ apiErrors()['entreprise_id'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-commune">Commune</label>
+                <select id="form-commune" formControlName="commune_id">
+                  <option [ngValue]="null">-- Selectionner --</option>
+                  <option *ngFor="let commune of communes()" [ngValue]="commune.id">
+                    {{ commune.name }}
+                  </option>
+                </select>
+                <small *ngIf="apiErrors()['commune_id']">
+                  {{ apiErrors()['commune_id'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-date-adhesion">Date adhesion</label>
+                <input id="form-date-adhesion" type="date" formControlName="date_adhesion" />
+                <small *ngIf="apiErrors()['date_adhesion']">
+                  {{ apiErrors()['date_adhesion'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-statut">Statut</label>
+                <select id="form-statut" formControlName="statut">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let option of statutOptions" [ngValue]="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+                <small
+                  *ngIf="
+                    form.controls.statut.invalid &&
+                    (form.controls.statut.dirty || form.controls.statut.touched)
+                  "
+                >
+                  Statut obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['statut']">{{ apiErrors()['statut'].join(' ') }}</small>
+              </div>
+            </div>
+
+            <footer class="form-actions">
+              <button type="button" class="secondary" (click)="closeForm()">Annuler</button>
+              <button type="submit" [disabled]="formSubmitting()">
+                {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
+              </button>
+            </footer>
+          </form>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>

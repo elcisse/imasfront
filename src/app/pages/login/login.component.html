@@ -1,0 +1,41 @@
+<div class="login-wrapper">
+  <section class="login-card">
+    <header>
+      <h1>Connexion</h1>
+      <p>Veuillez vous identifier pour acceder au tableau de bord.</p>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="field" [class.field--invalid]="controlInvalid('email')">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="user@example.com"
+        />
+        <small *ngIf="controlInvalid('email')">Merci de saisir un email valide.</small>
+      </div>
+
+      <div class="field" [class.field--invalid]="controlInvalid('password')">
+        <label for="password">Mot de passe</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Votre mot de passe"
+        />
+        <small *ngIf="controlInvalid('password')">Le mot de passe est requis.</small>
+      </div>
+
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+
+      <button type="submit" [disabled]="loading()">
+        <span *ngIf="!loading()">Se connecter</span>
+        <span *ngIf="loading()">Connexion...</span>
+      </button>
+    </form>
+  </section>
+</div>

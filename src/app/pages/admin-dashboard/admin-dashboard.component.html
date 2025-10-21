@@ -1,0 +1,58 @@
+<main class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2>Navigation rapide</h2>
+      <p>Acces direct aux outils d'administration.</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
+      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
+      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
+      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
+      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
+      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
+      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
+      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
+      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
+      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
+    </nav>
+  </aside>
+
+  <section class="admin-content">
+    <header class="admin-header">
+      <div>
+        <h1>Espace Administrateur</h1>
+        <p *ngIf="user()">Bonjour {{ user()?.display_name || user()?.email }}.</p>
+      </div>
+    </header>
+
+    <section class="admin-panel">
+      <h2>Informations profil</h2>
+      <dl *ngIf="user()">
+        <div>
+          <dt>Nom complet</dt>
+          <dd>{{ user()?.display_name }}</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd>{{ user()?.email }}</dd>
+        </div>
+        <div>
+          <dt>Departement</dt>
+          <dd>
+            {{
+              user()?.department
+                ? user()?.department?.name + ' (' + (user()?.department?.region?.name || 'N/A') + ')'
+                : 'Non defini'
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>Roles</dt>
+          <dd>{{ roles().join(', ') || 'Aucun role' }}</dd>
+        </div>
+      </dl>
+    </section>
+  </section>
+</main>

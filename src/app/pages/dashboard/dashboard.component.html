@@ -1,0 +1,47 @@
+<main class="dashboard-layout">
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-header">
+      <h2>Espace</h2>
+      <p>Acces rapide aux gestions clefs.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
+      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
+      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
+      <a *ngIf="adminAccessAvailable()" routerLink="/admin" routerLinkActive="active">
+        Administration avancee
+      </a>
+    </nav>
+  </aside>
+
+  <section class="dashboard-content">
+    <header class="hero">
+      <div>
+        <h1>Dashboard</h1>
+        <p *ngIf="user()">Welcome {{ user()?.display_name || user()?.email }}</p>
+      </div>
+      <div class="hero-actions">
+        <a *ngIf="adminAccessAvailable()" routerLink="/admin" class="admin-link">
+          Acces admin
+        </a>
+        <button type="button" (click)="onLogout()" [disabled]="logoutLoading()">Deconnexion</button>
+      </div>
+    </header>
+
+    <p class="error" *ngIf="logoutError()">{{ logoutError() }}</p>
+
+    <section class="panel">
+      <h2>Regions</h2>
+
+      <p *ngIf="loading()">Chargement des donnees...</p>
+      <p class="error" *ngIf="!loading() && error()">{{ error() }}</p>
+
+      <ul *ngIf="!loading() && !error()">
+        <li *ngFor="let region of regions()">
+          <span class="code">{{ region.code }}</span>
+          <span class="name">{{ region.region }}</span>
+        </li>
+      </ul>
+    </section>
+  </section>
+</main>

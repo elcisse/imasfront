@@ -1,0 +1,285 @@
+<main class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2>Pilotage</h2>
+      <p>Navigation rapide dans l'espace d'administration.</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/entreprises" routerLinkActive="active">Gestion des entreprises</a>
+      <a routerLink="/prestataires" routerLinkActive="active">Gestion des prestataires</a>
+      <a routerLink="/medicaments" routerLinkActive="active">Gestion des medicaments</a>
+      <a routerLink="/adherents" routerLinkActive="active">Gestion des adherents</a>
+      <a routerLink="/ayants-droit" routerLinkActive="active">Gestion des ayants droit</a>
+      <a routerLink="/communes" routerLinkActive="active">Gestion des communes</a>
+      <a routerLink="/mutuelles" routerLinkActive="active">Gestion des mutuelles</a>
+      <a routerLink="/users" routerLinkActive="active">Gestion des utilisateurs</a>
+      <a routerLink="/reports" routerLinkActive="active">Rapports et statistiques</a>
+      <a routerLink="/settings" routerLinkActive="active">Parametres systeme</a>
+    </nav>
+  </aside>
+
+  <section class="admin-content">
+    <div class="ayants-page">
+      <header class="page-header">
+        <div>
+          <h1>Ayants droit</h1>
+          <p>Gerer les ayants droit rattaches aux adherents.</p>
+        </div>
+        <button type="button" (click)="openCreateForm()" [disabled]="adherentsLoading()">
+          Nouvel ayant droit
+        </button>
+      </header>
+
+      <div class="filters-bar">
+        <div class="search-field">
+          <label for="ayant-search">Recherche</label>
+          <input
+            id="ayant-search"
+            type="search"
+            [formControl]="searchControl"
+            placeholder="Nom, prenom, adherent..."
+          />
+        </div>
+
+        <div class="filter-field">
+          <label for="ayant-adherent">Adherent</label>
+          <select
+            id="ayant-adherent"
+            [value]="adherentFilter() === 'all' ? 'all' : adherentFilter()"
+            (change)="onAdherentFilterChange($any($event.target).value)"
+          >
+            <option value="all">Tous</option>
+            <option *ngFor="let adherent of adherents()" [value]="adherent.id">
+              {{ adherent.nom }} {{ adherent.prenom }} ({{ adherent.matricule }})
+            </option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="ayant-lien">Lien</label>
+          <select
+            id="ayant-lien"
+            [value]="lienFilter()"
+            (change)="onLienFilterChange($any($event.target).value)"
+          >
+            <option value="all">Tous</option>
+            <option value="conjoint">Conjoint</option>
+            <option value="enfant">Enfant</option>
+            <option value="parent">Parent</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="ayant-statut">Statut</label>
+          <select
+            id="ayant-statut"
+            [value]="statutFilter()"
+            (change)="onStatutFilterChange($any($event.target).value)"
+          >
+            <option value="all">Tous</option>
+            <option value="actif">Actifs</option>
+            <option value="suspendu">Suspendus</option>
+          </select>
+        </div>
+
+        <button type="button" class="link-button reset-btn" (click)="onClearFilters()">
+          Reinitialiser
+        </button>
+      </div>
+
+      <div class="feedback" *ngIf="feedback()" [class.feedback--error]="feedback()?.kind === 'error'">
+        {{ feedback()?.text }}
+      </div>
+
+      <section class="table-wrapper" aria-live="polite">
+        <p *ngIf="listLoading()" class="info">Chargement des ayants droit...</p>
+        <p *ngIf="listError()" class="error">{{ listError() }}</p>
+
+        <table
+          *ngIf="!listLoading() && !listError() && filteredAyants().length"
+          class="ayants-table"
+        >
+          <thead>
+            <tr>
+              <th scope="col">Nom complet</th>
+              <th scope="col">Lien</th>
+              <th scope="col">Adherent</th>
+              <th scope="col">Mutuelle</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Date naissance</th>
+              <th scope="col">Telephone adherent</th>
+              <th scope="col" class="actions-column">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ayant of paginatedAyants(); trackBy: trackByAyantId">
+              <td>
+                <span class="nom">{{ ayant.prenom }} {{ ayant.nom }}</span>
+                <span class="infos">{{ ayant.sexe || '--' }}</span>
+              </td>
+              <td>{{ ayant.lien || '--' }}</td>
+              <td>
+                <div class="adherent-name">
+                  {{ ayant.adherent?.prenom }} {{ ayant.adherent?.nom }}
+                </div>
+                <div class="muted">{{ ayant.adherent?.matricule }}</div>
+              </td>
+              <td>{{ ayant.adherent?.mutuelle?.denomination || '--' }}</td>
+              <td>
+                <span class="badge" [class.badge--inactive]="ayant.statut !== 'actif'">
+                  {{ ayant.statut }}
+                </span>
+              </td>
+              <td>{{ ayant.date_naissance || '--' }}</td>
+              <td>{{ ayant.adherent?.telephone || '--' }}</td>
+              <td class="actions-column">
+                <button type="button" (click)="openEditForm(ayant)">Modifier</button>
+                <button
+                  type="button"
+                  class="danger"
+                  (click)="deleteAyant(ayant)"
+                  [disabled]="deleteInProgress() === ayant.id"
+                >
+                  Supprimer
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div
+          class="pagination-bar"
+          *ngIf="!listLoading() && !listError() && filteredAyants().length"
+        >
+          <div class="page-size">
+            <label for="ayant-page-size">Elements par page</label>
+            <select
+              id="ayant-page-size"
+              [value]="pageSize()"
+              (change)="onPageSizeChange($any($event.target).value)"
+            >
+              <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
+            </select>
+          </div>
+
+  [message truncated]*** End Patch
+          <div class="pagination-summary">
+            {{ pageStart() }} - {{ pageEnd() }} sur {{ totalItems() }} ayants droit
+          </div>
+        </div>
+
+        <p *ngIf="!listLoading() && !listError() && !filteredAyants().length" class="info">
+          Aucun ayant droit ne correspond aux criteres.
+        </p>
+      </section>
+
+      <section class="form-modal" *ngIf="formVisible()">
+        <div class="form-modal__backdrop" (click)="closeForm()" aria-hidden="true"></div>
+        <div class="form-modal__panel" role="dialog" aria-modal="true">
+          <header class="form-modal__header">
+            <h2>{{ selectedAyant() ? 'Modifier un ayant droit' : 'Nouvel ayant droit' }}</h2>
+            <button type="button" class="link-button" (click)="closeForm()">Fermer</button>
+          </header>
+
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="form-adherent">Adherent</label>
+                <select id="form-adherent" formControlName="adherent_id">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let adherent of adherents()" [ngValue]="adherent.id">
+                    {{ adherent.nom }} {{ adherent.prenom }} ({{ adherent.matricule }})
+                  </option>
+                </select>
+                <small *ngIf="form.controls.adherent_id.invalid && (form.controls.adherent_id.dirty || form.controls.adherent_id.touched)">
+                  Adherent obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['adherent_id']">
+                  {{ apiErrors()['adherent_id'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-lien">Lien</label>
+                <select id="form-lien" formControlName="lien">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let option of lienOptions" [ngValue]="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+                <small *ngIf="form.controls.lien.invalid && (form.controls.lien.dirty || form.controls.lien.touched)">
+                  Lien obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['lien']">{{ apiErrors()['lien'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-prenom">Prenom</label>
+                <input id="form-prenom" type="text" formControlName="prenom" maxlength="255" />
+                <small *ngIf="form.controls.prenom.invalid && (form.controls.prenom.dirty || form.controls.prenom.touched)">
+                  Prenom obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['prenom']">{{ apiErrors()['prenom'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-nom">Nom</label>
+                <input id="form-nom" type="text" formControlName="nom" maxlength="255" />
+                <small *ngIf="form.controls.nom.invalid && (form.controls.nom.dirty || form.controls.nom.touched)">
+                  Nom obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['nom']">{{ apiErrors()['nom'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-photo">Photo (URL)</label>
+                <input id="form-photo" type="text" formControlName="photo" maxlength="255" />
+                <small *ngIf="apiErrors()['photo']">{{ apiErrors()['photo'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-date-naissance">Date de naissance</label>
+                <input id="form-date-naissance" type="date" formControlName="date_naissance" />
+                <small *ngIf="apiErrors()['date_naissance']">
+                  {{ apiErrors()['date_naissance'].join(' ') }}
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="form-sexe">Sexe</label>
+                <select id="form-sexe" formControlName="sexe">
+                  <option [ngValue]="null">-- Selectionner --</option>
+                  <option *ngFor="let option of sexeOptions" [ngValue]="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+                <small *ngIf="apiErrors()['sexe']">{{ apiErrors()['sexe'].join(' ') }}</small>
+              </div>
+
+              <div class="field">
+                <label for="form-statut">Statut</label>
+                <select id="form-statut" formControlName="statut">
+                  <option [ngValue]="null" disabled>-- Selectionner --</option>
+                  <option *ngFor="let option of statutOptions" [ngValue]="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+                <small *ngIf="form.controls.statut.invalid && (form.controls.statut.dirty || form.controls.statut.touched)">
+                  Statut obligatoire.
+                </small>
+                <small *ngIf="apiErrors()['statut']">{{ apiErrors()['statut'].join(' ') }}</small>
+              </div>
+            </div>
+
+            <footer class="form-actions">
+              <button type="button" class="secondary" (click)="closeForm()">Annuler</button>
+              <button type="submit" [disabled]="formSubmitting()">
+                {{ formSubmitting() ? 'Enregistrement...' : 'Enregistrer' }}
+              </button>
+            </footer>
+          </form>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
