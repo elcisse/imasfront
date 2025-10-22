@@ -101,7 +101,7 @@ export class AdherentService {
     });
 
     if (photoFile) {
-      formData.append('photo_file', photoFile, photoFile.name);
+      formData.append('photo', photoFile, photoFile.name);
     }
 
     return formData;

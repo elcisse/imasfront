@@ -85,7 +85,6 @@ export class AdherentsComponent implements OnInit {
   protected readonly photoPreview = signal<string | null>(null);
   private photoFile: File | null = null;
   private existingPhotoPath: string | null = null;
-  private generatedPhotoPath: string | null = null;
   private currentPhotoObjectUrl: string | null = null;
   private readonly filesBaseUrl = environment.filesBaseUrl?.replace(/\/$/, '') ?? '';
 
@@ -234,7 +233,6 @@ export class AdherentsComponent implements OnInit {
     this.photoPreview.set(null);
     this.photoFile = null;
     this.existingPhotoPath = null;
-    this.generatedPhotoPath = null;
     this.feedback.set(null);
     this.formVisible.set(true);
   }
@@ -264,7 +262,6 @@ export class AdherentsComponent implements OnInit {
     this.photoPreview.set(this.resolvePhotoPreview(adherent.photo ?? null));
     this.photoFile = null;
     this.existingPhotoPath = adherent.photo ?? null;
-    this.generatedPhotoPath = null;
     this.feedback.set(null);
     this.formVisible.set(true);
   }
@@ -330,7 +327,6 @@ export class AdherentsComponent implements OnInit {
       this.revokeCurrentPhotoPreview();
       this.photoPreview.set(this.resolvePhotoPreview(this.existingPhotoPath));
       this.photoFile = null;
-      this.generatedPhotoPath = null;
       return;
     }
 
@@ -342,17 +338,7 @@ export class AdherentsComponent implements OnInit {
     this.photoPreview.set(previewUrl);
     this.photoFile = file;
     this.existingPhotoPath = null;
-    const sanitizedName = file.name.replace(/\s+/g, '-').toLowerCase();
-    const timestamp = Date.now().toString();
-    const basePath = `uploads/adherents/${timestamp}-`;
-    const maxFileSegmentLength = Math.max(0, 255 - basePath.length);
-    const constrainedName =
-      sanitizedName.length > maxFileSegmentLength
-        ? sanitizedName.slice(sanitizedName.length - maxFileSegmentLength)
-        : sanitizedName;
-    const generatedPath = `${basePath}${constrainedName}`;
-    this.generatedPhotoPath = generatedPath;
-    this.form.controls.photo.setValue(generatedPath);
+    this.form.controls.photo.setValue('');
   }
 
   clearPhotoSelection(): void {
@@ -362,7 +348,6 @@ export class AdherentsComponent implements OnInit {
     this.photoPreview.set(this.resolvePhotoPreview(fallback));
     this.photoFile = null;
     this.existingPhotoPath = fallback;
-    this.generatedPhotoPath = null;
     if (this.photoFileInput) {
       this.photoFileInput.nativeElement.value = '';
     }
@@ -380,7 +365,6 @@ export class AdherentsComponent implements OnInit {
       this.photoPreview.set(this.resolvePhotoPreview(trimmed));
       this.existingPhotoPath = trimmed;
       this.photoFile = null;
-      this.generatedPhotoPath = null;
       if (this.photoFileInput) {
         this.photoFileInput.nativeElement.value = '';
       }
@@ -390,7 +374,6 @@ export class AdherentsComponent implements OnInit {
     const normalized = trimmed || null;
     this.photoPreview.set(this.resolvePhotoPreview(normalized));
     this.existingPhotoPath = normalized;
-    this.generatedPhotoPath = null;
   }
 
   onEntrepriseFilterChange(rawValue: string): void {
@@ -447,7 +430,7 @@ export class AdherentsComponent implements OnInit {
       situation_matrimoniale: normalize(values.situation_matrimoniale),
       telephone: normalize(values.telephone),
       email: normalize(values.email),
-      photo: this.photoFile ? this.generatedPhotoPath : shouldClearPhoto ? '' : normalize(values.photo),
+      photo: this.photoFile ? undefined : shouldClearPhoto ? '' : normalize(values.photo),
       mutuelle_id: values.mutuelle_id ?? undefined,
       entreprise_id: values.entreprise_id ?? undefined,
       commune_id: values.commune_id ?? null,
